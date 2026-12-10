@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept 03 · Hydrophobic — HJR Auto Detailing</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+:root{
+  --abyss:#05080C; --petrol:#0A1520; --petrol-2:#0F1E2B; --line:rgba(222,235,245,.09); --line-2:rgba(222,235,245,.16);
+  --ice:#EEF3F6; --chrome:#A9B7C3; --glacier:#8FD6F5;
+  --pearl:linear-gradient(100deg,#A6E6F7 0%,#C9BDFF 45%,#F1D3A4 100%);
+  --serif:"Fraunces",Georgia,serif; --sans:"Manrope",system-ui,sans-serif; --mono:"JetBrains Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--abyss);color:var(--ice);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1312px,calc(100% - 128px));margin:0 auto;position:relative}
+.serif{font-family:var(--serif);font-variation-settings:"opsz" 144,"SOFT" 60,"WONK" 0;font-weight:300}
+.pearl{background:var(--pearl);-webkit-background-clip:text;background-clip:text;color:transparent}
+.label{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--chrome)}
+.btn{display:inline-flex;align-items:center;gap:14px;height:54px;padding:0 28px;border-radius:999px;font:600 14px/1 var(--sans);letter-spacing:.01em}
+.btn-ice{background:var(--ice);color:#06090D;box-shadow:0 14px 40px -14px rgba(143,214,245,.6)}
+.btn-glass{border:1px solid var(--line-2);background:rgba(238,243,246,.04);backdrop-filter:blur(10px)}
+.play{width:26px;height:26px;border-radius:50%;background:rgba(238,243,246,.12);display:grid;place-items:center;font-size:9px}
+
+/* NAV */
+.nav{position:absolute;top:0;left:0;right:0;z-index:30;height:92px}
+.nav .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:100%}
+.nav .links{display:flex;gap:30px;font:500 14px/1 var(--sans);color:rgba(238,243,246,.7)}
+.logo{text-align:center}
+.logo b{display:block;font:400 34px/1 var(--serif);font-style:italic;font-variation-settings:"opsz" 144,"SOFT" 100;letter-spacing:-.02em}
+.logo span{display:block;font:600 8.5px/1 var(--sans);letter-spacing:.42em;color:var(--chrome);margin-top:6px;text-transform:uppercase}
+.nav .right{display:flex;justify-content:flex-end;align-items:center;gap:22px;font:500 14px/1 var(--sans);color:rgba(238,243,246,.7)}
+.nav .btn{height:46px;padding:0 22px}
+
+/* HERO */
+.hero{position:relative;height:920px;overflow:hidden;isolation:isolate;
+  background:
+   radial-gradient(60% 60% at 72% 62%,rgba(70,140,190,.22),transparent 70%),
+   radial-gradient(40% 40% at 12% 10%,rgba(143,214,245,.08),transparent 70%),
+   linear-gradient(180deg,#071019 0%,#05080C 70%,#060B11 100%)}
+.hero .caustic{position:absolute;inset:0;z-index:-1;opacity:.5;
+  background:
+   radial-gradient(30% 12% at 70% 86%,rgba(143,214,245,.12),transparent 70%),
+   repeating-radial-gradient(circle at 70% 120%,rgba(143,214,245,.035) 0 2px,transparent 2px 26px);
+  -webkit-mask:linear-gradient(180deg,transparent 50%,#000);mask:linear-gradient(180deg,transparent 50%,#000)}
+.car{position:absolute;right:-30px;top:420px;width:1000px;z-index:1;
+  filter:sepia(1) hue-rotate(165deg) saturate(.55) brightness(1.05) contrast(1.1) drop-shadow(0 40px 50px rgba(0,0,0,.9))}
+.car-rim{position:absolute;right:-30px;top:420px;width:1000px;height:344px;z-index:2;mix-blend-mode:screen;pointer-events:none;
+  background:linear-gradient(170deg,rgba(166,230,247,.22),transparent 32%);
+  -webkit-mask:url(assets/car-cut.png) 0 0/100% auto no-repeat;mask:url(assets/car-cut.png) 0 0/100% auto no-repeat}
+.hero-copy{position:absolute;left:0;top:196px;z-index:5;width:760px}
+.hero-copy .label{display:flex;align-items:center;gap:12px}
+.hero-copy .label::before{content:"";width:28px;height:1px;background:var(--glacier)}
+.h1{font-size:126px;line-height:.93;letter-spacing:-.035em;margin-top:26px}
+.h1 em{font-style:italic;font-variation-settings:"opsz" 144,"SOFT" 100,"WONK" 1;font-weight:300}
+.hero-copy p{font:400 17px/1.65 var(--sans);color:rgba(238,243,246,.72);max-width:430px;margin-top:30px}
+.ctas{display:flex;gap:12px;margin-top:34px}
+.hero-proof{position:absolute;left:0;bottom:54px;z-index:5;display:flex;gap:44px}
+.hero-proof b{display:block;font:300 40px/1 var(--serif);font-variation-settings:"opsz" 144,"SOFT" 60;letter-spacing:-.02em}
+.hero-proof span{display:block;margin-top:10px}
+.bead-card{position:absolute;right:0;top:220px;z-index:6;width:250px;padding:18px 20px;border-radius:20px;border:1px solid var(--line-2);background:rgba(10,21,32,.55);backdrop-filter:blur(14px)}
+.bead-card .row{display:flex;justify-content:space-between}
+.bead-card b{display:block;font:300 44px/1 var(--serif);font-variation-settings:"opsz" 144;margin:14px 0 6px;letter-spacing:-.02em}
+.bead-card small{font:400 13px/1.5 var(--sans);color:var(--chrome)}
+.bead-card svg{width:100%;height:64px;margin-top:12px}
+.drops{position:absolute;inset:0;z-index:8;pointer-events:none}
+.drop{position:absolute;border-radius:50%;
+  background:
+    radial-gradient(circle at 34% 30%,rgba(255,255,255,.95) 0 7%,rgba(255,255,255,.25) 14%,transparent 26%),
+    radial-gradient(circle at 60% 72%,rgba(166,230,247,.28) 0,transparent 42%),
+    radial-gradient(circle at 50% 50%,rgba(5,8,12,0) 52%,rgba(0,0,0,.35) 74%,rgba(200,235,250,.35) 92%,transparent 100%);
+  box-shadow:0 3px 5px -1px rgba(0,0,0,.6);
+  backdrop-filter:blur(1.2px) brightness(1.35) saturate(1.4)}
+.wipe{position:absolute;z-index:9;left:868px;top:610px;width:84px;height:84px;border-radius:50%;border:1px solid rgba(238,243,246,.5);transform:translate(-50%,-50%);
+  box-shadow:0 0 0 8px rgba(238,243,246,.05)}
+.wipe::after{content:"Move to wipe";position:absolute;left:100%;top:50%;margin-left:16px;transform:translateY(-50%);white-space:nowrap;font:500 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--chrome)}
+
+/* ANATOMY */
+.anatomy{position:relative;padding:110px 0 70px;background:linear-gradient(180deg,#05080C,#071019 60%,#05080C)}
+.anatomy .wrap{display:grid;grid-template-columns:440px 1fr;gap:40px;align-items:center}
+.h2{font-size:84px;line-height:.98;letter-spacing:-.03em}
+.h2 em{font-style:italic;font-variation-settings:"opsz" 144,"SOFT" 100,"WONK" 1}
+.lead{font:400 16.5px/1.7 var(--sans);color:rgba(238,243,246,.68);margin-top:26px;max-width:400px}
+.stage{position:relative;height:640px}
+.stack{position:absolute;left:40px;top:330px;width:520px;height:320px;transform-style:preserve-3d;transform:rotateX(58deg) rotateZ(-36deg);perspective:none}
+.scene{position:absolute;inset:0;perspective:2400px;perspective-origin:30% 40%}
+.layer{position:absolute;inset:0;border-radius:26px;transform-style:preserve-3d}
+.l1{transform:translateZ(0);background:linear-gradient(135deg,#1A2733,#0C141C);box-shadow:0 60px 80px rgba(0,0,0,.6),inset 0 0 0 1px rgba(222,235,245,.08)}
+.l1 svg{position:absolute;inset:0;width:100%;height:100%}
+.l2{transform:translateZ(90px);background:linear-gradient(135deg,#16222D 0%,#070C11 55%,#121D27 100%);box-shadow:inset 0 0 0 1px rgba(222,235,245,.12)}
+.l2::after{content:"";position:absolute;left:8%;right:8%;top:30%;height:14%;border-radius:50%;background:linear-gradient(90deg,transparent,rgba(238,243,246,.28),transparent);filter:blur(8px)}
+.l3{transform:translateZ(180px);background:linear-gradient(120deg,rgba(166,230,247,.35),rgba(201,189,255,.30) 50%,rgba(241,211,164,.30));box-shadow:inset 0 0 0 1px rgba(238,243,246,.5),0 0 60px rgba(166,230,247,.25);backdrop-filter:blur(4px)}
+.l4{transform:translateZ(270px);background:rgba(238,243,246,.04);box-shadow:inset 0 0 0 1px rgba(238,243,246,.35)}
+.l4 i{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 10%,rgba(166,230,247,.5) 30%,rgba(166,230,247,.08) 70%);box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.tags{position:absolute;right:0;top:0;bottom:0;width:330px}
+.tag{position:absolute;left:0;right:0;padding-left:92px}
+.tag::before{content:"";position:absolute;left:0;top:12px;width:80px;height:1px;background:linear-gradient(90deg,transparent,rgba(238,243,246,.45))}
+.tag::after{content:"";position:absolute;left:78px;top:9px;width:7px;height:7px;border-radius:50%;background:var(--ice)}
+.tag .label{color:var(--glacier)}
+.tag h4{font:400 26px/1.1 var(--serif);font-variation-settings:"opsz" 144,"SOFT" 60;margin:10px 0 6px;letter-spacing:-.01em}
+.tag p{font:400 14px/1.55 var(--sans);color:var(--chrome)}
+.tag.hl h4{font-style:italic}
+
+/* DURABILITY */
+.dur{padding:30px 0 110px}
+.dur-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:54px}
+.dur-head .h2{font-size:84px}
+.scrub{width:520px}
+.scrub .top{display:flex;justify-content:space-between;align-items:baseline}
+.scrub .top b{font:300 56px/1 var(--serif);font-variation-settings:"opsz" 144;letter-spacing:-.02em}
+.scrub .top b small{font:400 18px/1 var(--sans);color:var(--chrome);margin-left:8px;letter-spacing:0}
+.rail{position:relative;height:30px;margin-top:20px}
+.rail .t{position:absolute;left:0;right:0;top:13px;height:3px;border-radius:2px;background:rgba(238,243,246,.1)}
+.rail .f{position:absolute;left:0;top:13px;height:3px;width:30%;border-radius:2px;background:var(--pearl)}
+.rail .k{position:absolute;left:30%;top:4px;width:22px;height:22px;border-radius:50%;background:var(--ice);transform:translateX(-50%);box-shadow:0 0 0 6px rgba(166,230,247,.18),0 4px 12px rgba(0,0,0,.5)}
+.rail .ticks{position:absolute;left:0;right:0;top:36px;display:flex;justify-content:space-between}
+.bars{display:grid;gap:14px}
+.bar{display:grid;grid-template-columns:260px 1fr 150px;align-items:center;gap:30px;padding:26px 30px;border-radius:22px;border:1px solid var(--line);background:rgba(10,21,32,.4)}
+.bar h4{font:400 28px/1 var(--serif);font-variation-settings:"opsz" 144,"SOFT" 60;letter-spacing:-.01em}
+.bar h4 + .label{margin-top:10px}
+.meter{height:14px;border-radius:10px;background:rgba(238,243,246,.06);position:relative;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:10px}
+.bar .pct{text-align:right;font:300 44px/1 var(--serif);font-variation-settings:"opsz" 144;letter-spacing:-.02em}
+.bar .pct small{display:block;font:500 10px/1 var(--mono);letter-spacing:.14em;color:var(--chrome);margin-top:8px;text-transform:uppercase}
+.bar.gone{opacity:.5}
+.bar.gone .pct{color:var(--chrome)}
+.bar.win{border-color:transparent;background:linear-gradient(#0B1824,#0B1824) padding-box,var(--pearl) border-box;border:1px solid transparent;box-shadow:0 30px 80px -40px rgba(166,230,247,.45)}
+.bar.win .meter i{background:var(--pearl);box-shadow:0 0 20px rgba(166,230,247,.6)}
+
+/* PACKAGES */
+.pk{padding:0 0 130px}
+.pk-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:44px}
+.table{display:grid;grid-template-columns:1.2fr 1fr 1fr 1.08fr;border-top:1px solid var(--line)}
+.cell{padding:18px 26px;border-bottom:1px solid var(--line);font:400 15px/1.4 var(--sans);color:rgba(238,243,246,.8);display:flex;align-items:center}
+.cell.c{justify-content:center;color:var(--chrome)}
+.cell.c.y{color:var(--ice)}
+.cell.h{flex-direction:column;align-items:center;text-align:center;padding:34px 26px 28px;position:relative}
+.cell.h:first-child{align-items:flex-start}
+.cell.h h3{font:400 38px/1 var(--serif);font-variation-settings:"opsz" 144,"SOFT" 60;letter-spacing:-.02em}
+.cell.h .price{font:300 54px/1 var(--serif);font-variation-settings:"opsz" 144;letter-spacing:-.03em;margin:16px 0 6px}
+.cell.h .price small{font:400 14px/1 var(--sans);color:var(--chrome);letter-spacing:0;margin-right:6px}
+.cell.h .btn{margin-top:18px;height:46px;padding:0 20px;font-size:13px}
+.col-win{background:linear-gradient(180deg,rgba(166,230,247,.07),rgba(201,189,255,.04));position:relative}
+.cell.col-win{border-left:1px solid rgba(166,230,247,.28);border-right:1px solid rgba(166,230,247,.28)}
+.cell.h.col-win{border-top:1px solid rgba(166,230,247,.5);border-radius:22px 22px 0 0}
+.ribbon{position:absolute;top:-12px;left:50%;transform:translateX(-50%);white-space:nowrap;font:500 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:8px 10px;border-radius:999px;color:#06090D;background:var(--pearl)}
+.tick{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(143,214,245,.14);color:var(--glacier);font-size:12px}
+.col-win .tick{background:var(--pearl);color:#06090D}
+
+/* FINAL */
+.final{position:relative;padding:130px 0 50px;text-align:center;overflow:hidden;background:radial-gradient(50% 60% at 50% 100%,rgba(70,140,190,.22),transparent 70%)}
+.final .h2{font-size:132px;line-height:.92}
+.final p{font:400 17px/1.6 var(--sans);color:var(--chrome);margin:26px auto 0;max-width:480px}
+.final .ctas{justify-content:center}
+.foot{display:flex;justify-content:space-between;margin-top:120px;padding-top:24px;border-top:1px solid var(--line);font:400 13px/1 var(--sans);color:var(--chrome);text-align:left}
+</style>
+</head>
+<body>
+
+<header class="nav"><div class="wrap">
+  <nav class="links"><a href="#">Ceramic</a><a href="#">Detailing</a><a href="#">Results</a><a href="#">Pricing</a></nav>
+  <a class="logo" href="#"><b>HJR</b><span>Auto Detailing</span></a>
+  <div class="right"><span>★ 5.0 rated</span><a class="btn btn-ice" href="#">Book a coating</a></div>
+</div></header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="caustic"></div>
+  <img class="car" src="assets/car-cut.png" alt="Coated black sports coupe">
+  <div class="car-rim"></div>
+  <div class="wrap" style="height:100%">
+    <div class="hero-copy">
+      <div class="label">Ceramic coating · Paint correction · Detailing</div>
+      <h1 class="h1 serif">Rain slides off.<br><em class="pearl">Shine stays on.</em></h1>
+      <p>Multi-year ceramic protection over properly corrected paint — so the next storm cleans your car instead of ruining it.</p>
+      <div class="ctas">
+        <a class="btn btn-ice" href="#">Price my coating →</a>
+        <a class="btn btn-glass" href="#"><span class="play">▶</span>Watch the bead test</a>
+      </div>
+    </div>
+    <div class="bead-card">
+      <div class="row label"><span>Bead test</span><span style="color:var(--glacier)">● Live</span></div>
+      <b>110°<span style="font-size:22px;color:var(--chrome)">+</span></b>
+      <small>Contact angle on a coated panel. Water beads, rolls and takes the dirt with it.</small>
+      <svg viewBox="0 0 210 64"><line x1="0" y1="56" x2="210" y2="56" stroke="rgba(238,243,246,.35)"/><path d="M60 56 C60 14,150 14,150 56" fill="rgba(166,230,247,.16)" stroke="#A6E6F7" stroke-width="1.4"/><path d="M150 56 L176 30" stroke="#C9BDFF" stroke-dasharray="3 3"/><path d="M168 56 A18 18 0 0 0 162 43" fill="none" stroke="#F1D3A4"/></svg>
+    </div>
+    <div class="hero-proof">
+      <div><b>5.0</b><span class="label">Client rating</span></div>
+      <div><b>1,000+</b><span class="label">Vehicles</span></div>
+      <div><b>5+ yrs</b><span class="label">Experience</span></div>
+    </div>
+  </div>
+  <div class="drops" id="drops"></div>
+  <div class="wipe"></div>
+</section>
+
+<!-- ANATOMY -->
+<section class="anatomy">
+  <div class="wrap">
+    <div>
+      <div class="label" style="color:var(--glacier)">Anatomy of a finish</div>
+      <h2 class="h2 serif" style="margin-top:24px">Four layers between your paint and <em class="pearl">the world.</em></h2>
+      <p class="lead">A coating only locks in what's underneath it. That's why every HJR ceramic starts with decontamination and correction — never a quick wipe and coat.</p>
+      <div class="ctas"><a class="btn btn-glass" href="#">How we prep →</a></div>
+    </div>
+    <div class="stage">
+      <div class="scene">
+        <div class="stack">
+          <div class="layer l1"><svg viewBox="0 0 520 320" preserveAspectRatio="none" id="scratches"></svg></div>
+          <div class="layer l2"></div>
+          <div class="layer l3"></div>
+          <div class="layer l4" id="beads"></div>
+        </div>
+      </div>
+      <div class="tags">
+        <div class="tag hl" style="top:40px"><div class="label">04 · Top layer</div><h4>Hydrophobic surface</h4><p>Water beads and sheets away, taking road film with it.</p></div>
+        <div class="tag" style="top:200px"><div class="label">03 · Ceramic</div><h4>Ceramic coating</h4><p>Bonds to the clear coat for multi-year gloss and chemical resistance.</p></div>
+        <div class="tag" style="top:350px"><div class="label">02 · Correction</div><h4>Corrected clear coat</h4><p>Swirls, haze and light scratches machine-polished out first.</p></div>
+        <div class="tag" style="top:490px"><div class="label">01 · Base</div><h4>Your factory paint</h4><p>Measured, decontaminated and inspected before we start.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DURABILITY -->
+<section class="dur">
+  <div class="wrap">
+    <div class="dur-head">
+      <div><div class="label" style="color:var(--glacier)">Protection, over time</div>
+        <h2 class="h2 serif" style="margin-top:24px">What's left after<br><em class="pearl">a year and a half?</em></h2></div>
+      <div class="scrub">
+        <div class="top"><span class="label">Drag through time</span><b>18<small>months</small></b></div>
+        <div class="rail"><div class="t"></div><div class="f"></div><div class="k"></div>
+          <div class="ticks label"><span>0</span><span>12</span><span>24</span><span>36</span><span>48</span><span>60 mo</span></div></div>
+      </div>
+    </div>
+    <div class="bars">
+      <div class="bar gone"><div><h4>Carnauba wax</h4><div class="label">Typical life · weeks</div></div><div class="meter"><i style="width:0%;background:#6d7c88"></i></div><div class="pct">0%<small>Long gone</small></div></div>
+      <div class="bar gone"><div><h4>Paint sealant</h4><div class="label">Typical life · months</div></div><div class="meter"><i style="width:6%;background:#6d7c88"></i></div><div class="pct">~5%<small>Re-apply</small></div></div>
+      <div class="bar win"><div><h4><em style="font-style:italic">HJR Ceramic</em></h4><div class="label" style="color:var(--glacier)">Typical life · years</div></div><div class="meter"><i style="width:78%"></i></div><div class="pct pearl">78%<small>Still beading</small></div></div>
+    </div>
+    <div class="label" style="margin-top:18px;opacity:.6">Illustrative — actual durability depends on product, care and climate.</div>
+  </div>
+</section>
+
+<!-- PACKAGES -->
+<section class="pk">
+  <div class="wrap">
+    <div class="pk-head">
+      <div><div class="label" style="color:var(--glacier)">Pricing</div><h2 class="h2 serif" style="margin-top:24px">Pick your <em class="pearl">level of calm.</em></h2></div>
+      <div class="label">Prices shown for sedans · SUV &amp; truck +15–25%</div>
+    </div>
+    <div class="table">
+      <div class="cell h"><span class="label">What's included</span></div>
+      <div class="cell h"><h3>Refresh</h3><div class="price"><small>from</small>$149</div><span class="label">≈ 2.5 hrs</span><a class="btn btn-glass" href="#">Choose</a></div>
+      <div class="cell h"><h3>Revive</h3><div class="price"><small>from</small>$349</div><span class="label">≈ 5 hrs</span><a class="btn btn-glass" href="#">Choose</a></div>
+      <div class="cell h col-win"><span class="ribbon">Most chosen</span><h3><em style="font-style:italic">Ceramic</em></h3><div class="price"><small>from</small>$1,199</div><span class="label">≈ 2 days</span><a class="btn btn-ice" href="#">Choose Ceramic →</a></div>
+
+      <div class="cell">Hand wash, wheels &amp; glass</div><div class="cell c y"><span class="tick">✓</span></div><div class="cell c y"><span class="tick">✓</span></div><div class="cell c y col-win"><span class="tick">✓</span></div>
+      <div class="cell">Interior deep clean</div><div class="cell c y"><span class="tick">✓</span></div><div class="cell c y"><span class="tick">✓</span></div><div class="cell c y col-win"><span class="tick">✓</span></div>
+      <div class="cell">Iron &amp; clay decontamination</div><div class="cell c">—</div><div class="cell c y"><span class="tick">✓</span></div><div class="cell c y col-win"><span class="tick">✓</span></div>
+      <div class="cell">Machine polish</div><div class="cell c">—</div><div class="cell c y">One-step</div><div class="cell c y col-win">Multi-stage correction</div>
+      <div class="cell">Protection</div><div class="cell c">—</div><div class="cell c y">6-month sealant</div><div class="cell c y col-win">Multi-year ceramic</div>
+      <div class="cell">Wheels &amp; glass coated</div><div class="cell c">—</div><div class="cell c">—</div><div class="cell c y col-win"><span class="tick">✓</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL -->
+<section class="final">
+  <div class="drops" id="drops2" style="z-index:0"></div>
+  <div class="wrap" style="z-index:2">
+    <div class="label" style="color:var(--glacier)">Next opening · Thursday, Dec 12</div>
+    <h2 class="h2 serif" style="margin-top:26px">The forecast says rain.<br><em class="pearl">Good.</em></h2>
+    <p>Book a coating consultation and we'll inspect your paint, measure it and quote it — on the spot.</p>
+    <div class="ctas"><a class="btn btn-ice" href="#">Book my consultation →</a><a class="btn btn-glass" href="#">Text us a photo</a></div>
+    <div class="foot"><span>HJR Auto Detailing</span><span>Instagram · Facebook · TikTok</span><span>© 2026</span></div>
+  </div>
+</section>
+
+<script>
+(function(){
+  let seed=11;const r=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+  function rain(el,n,w,h,avoid){
+    let html='';
+    for(let i=0;i<n;i++){
+      const x=r()*w,y=r()*h;
+      if(avoid&&avoid(x,y)) continue;
+      const s=3+Math.pow(r(),3.2)*30, sy=s*(0.9+r()*0.18);
+      html+=`<span class="drop" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;width:${s.toFixed(1)}px;height:${sy.toFixed(1)}px"></span>`;
+    }
+    el.innerHTML=html;
+  }
+  const W=innerWidth;
+  // hero: keep the headline readable and leave a "wiped" path where the cursor passed
+  const L=(W-1312)/2;
+  rain(document.getElementById('drops'),520,W,920,(x,y)=>{
+    const inCopy=x>L-10&&x<L+760&&y>180&&y<720&&r()<.82;
+    const dx=x-868,dy=y-610; const t=Math.max(0,Math.min(1,((x-560)*.8+(y-700)*-.6)/520));
+    const px=560+t*400, py=700-t*300; const onPath=Math.hypot(x-px,y-py)<62;
+    const nav=y<96&&r()<.9, card=x>W-L-270&&x<W-L+10&&y>205&&y<495, proof=x>L-10&&x<L+460&&y>780&&y<890;
+    return inCopy||onPath||nav||card||proof||Math.hypot(dx,dy)<60;
+  });
+  rain(document.getElementById('drops2'),180,W,760,(x,y)=>Math.abs(x-W/2)<520&&y>120&&y<560&&r()<.9);
+  // base layer micro-scratches
+  let s='';for(let i=0;i<70;i++){const cx=260+(r()-.5)*420,cy=160+(r()-.5)*260,rad=20+r()*120,a=r()*6.28,b=a+.3+r()*.8;
+    s+=`<path d="M${cx+Math.cos(a)*rad} ${cy+Math.sin(a)*rad} A${rad} ${rad} 0 0 1 ${cx+Math.cos(b)*rad} ${cy+Math.sin(b)*rad}" fill="none" stroke="rgba(238,243,246,${(.05+r()*.18).toFixed(2)})" stroke-width=".8"/>`;}
+  document.getElementById('scratches').innerHTML=s;
+  let b='';for(let i=0;i<40;i++){const z=6+Math.pow(r(),2)*22;b+=`<i style="left:${(4+r()*88).toFixed(1)}%;top:${(6+r()*84).toFixed(1)}%;width:${z}px;height:${z}px"></i>`;}
+  document.getElementById('beads').innerHTML=b;
+  // interactive wipe
+  const hero=document.querySelector('.hero');
+  hero.addEventListener('pointermove',e=>{const b=hero.getBoundingClientRect();
+    document.querySelectorAll('#drops .drop').forEach(d=>{const dx=d.offsetLeft-(e.clientX-b.left),dy=d.offsetTop-(e.clientY-b.top);
+      if(dx*dx+dy*dy<3600){d.style.transition='transform .6s ease-in, opacity .6s';d.style.transform=`translate(${dx*.6}px,${120+dy*.4}px) scale(.6)`;d.style.opacity=0;}});});
+})();
+</script>
+</body>
+</html>
