@@ -36,11 +36,20 @@ PAPERS = [
     dict(key="biscotto", name="Biscotto", base_name="Warm beige", base_hex="#d4b893", base_cmyk="C17 M28 Y44 K1",
          mood="The deepest beige, still soft; the copper reads most clearly on it."),
 ]
-for p in PAPERS:
+BETWEEN = [PAPERS[0],
+           dict(key="gesso", name="Gesso", base_name="Chalk", base_hex="#f0eee6", base_cmyk="C4 M4 Y8 K0",
+                mood="Chalk white: a breath of grey in the milk white."),
+           dict(key="seta", name="Seta", base_name="Silk", base_hex="#eae6dd", base_cmyk="C7 M6 Y11 K0",
+                mood="Raw silk: exactly halfway between Latte and Lino."),
+           dict(key="nuvola", name="Nuvola", base_name="Cloud", base_hex="#e3dfd4", base_cmyk="C11 M9 Y15 K0",
+                mood="Soft cloud grey-beige, one step lighter than Lino."),
+           PAPERS[3]]
+for p in PAPERS + BETWEEN[1:-1]:
     p.update(INK)
 
 
-def main():
+def main(papers=None, sheet_name="olife-vetrata-light-colours-on-marasca.jpg"):
+    PAPERS_ = papers or PAPERS
     B.HERE = OUT
     B.VOLUME = "1 litre"
     os.makedirs(os.path.join(OUT, "on-bottle"), exist_ok=True)
@@ -48,12 +57,12 @@ def main():
     tmp = tempfile.mkdtemp()
     s = PM.PX_PER_MM * PM.SS
     jobs, collars, meta = [], [], []
-    for p in PAPERS:
+    for p in PAPERS_:
         c = S.collar(p)
         B.build_display(c); B.build_print(c)
         job, vb = N.flat_render(c, tmp, prefix=f"c{p['key'][:3]}_")
         jobs.append(job); collars.append(vb)
-    for p in PAPERS:
+    for p in PAPERS_:
         lab = V.vetrata()
         lab.key = f"vetrata-{p['key']}"
         lab.title = f"{lab.title} — {p['name']}"
@@ -65,9 +74,9 @@ def main():
         jobs.append(dict(svg=sp, png=os.path.join(tmp, lab.key + ".png"), w=vw * s, h=vh * s))
         meta.append((lab.key, ((2.75 - vx) * s, (lab.shape.bounds[1] - vy) * s)))
     PM.render(jobs, tmp)
-    n = len(PAPERS)
+    n = len(PAPERS_)
     crops = []
-    for i, (p, (key, anchor)) in enumerate(zip(PAPERS, meta)):
+    for i, (p, (key, anchor)) in enumerate(zip(PAPERS_, meta)):
         comp = PM.place(clean, jobs[n + i]["png"], anchor, (PM.axis_x(720), 720), face=True)
         im, (ox, oy) = N.wrap(jobs[i]["png"], collars[i])
         pth = os.path.join(tmp, f"collar-{p['key']}-w.png")
@@ -90,8 +99,12 @@ def main():
         hx = p["base_hex"].lstrip("#")
         d.rectangle((x, 44 + h + 10, x + w - 1, 44 + h + 70), fill=tuple(int(hx[k:k + 2], 16) for k in (0, 2, 4)))
         d.text((x + 4, 44 + h + 78), f'{p["base_hex"]}  ·  {p["base_cmyk"]}', fill=(170, 160, 140), font=small)
-    sheet.save(os.path.join(OUT, "olife-vetrata-light-colours-on-marasca.jpg"), quality=88)
+    sheet.save(os.path.join(OUT, sheet_name), quality=88)
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if "--between" in sys.argv:
+        main(BETWEEN, "olife-vetrata-latte-to-lino-on-marasca.jpg")
+    else:
+        main()
