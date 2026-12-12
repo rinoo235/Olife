@@ -21,8 +21,54 @@ OUR_BODY = (402, 750)                  # this bottle's body edges at y=700 (px)
 TOP = 688                              # where the label's top lands on this bottle (px)
 
 
+# text corrections, in reference-crop pixels: (x0, x1, y0, y1) area to clear, new text, its
+# baseline, the width the original occupied (to match the size), and the original text
+FIXES = [
+    dict(area=(177, 223, 381, 398), text="< 0.8%", x=180, base=394.4, ref="≤ 0.7%", ref_w=40.0),
+    dict(area=(278, 322, 598, 619), text="1 L", x=281, base=616.0, ref="500 ml", ref_w=36.5),
+]
+INK = (57, 54, 39)
+FONT = os.path.join(HERE, "fonts", "inter-latin-400-normal.ttf")
+
+
+def retouch(im):
+    """Replace the acidity and volume text; everything else stays as designed."""
+    from PIL import ImageDraw, ImageFont
+    a = np.asarray(im).astype(np.float32).copy()
+    rng = np.random.default_rng(3)
+    for f in FIXES:
+        x0, x1, y0, y1 = f["area"]
+        left, right = a[y0:y1, x0 - 2:x0].mean(axis=1), a[y0:y1, x1:x1 + 2].mean(axis=1)
+        t = np.linspace(0, 1, x1 - x0)[None, :, None]
+        fill = left[:, None, :] * (1 - t) + right[:, None, :] * t
+        paper = a[y0 - 14:y0 - 4, x0:x1]
+        noise = rng.normal(0, 1.4, fill.shape[:2])[..., None]
+        a[y0:y1, x0:x1] = fill + noise
+    out = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+    S = 8
+    for f in FIXES:
+        # size the new text so the original string would have had the original width
+        size = 40
+        ft = ImageFont.truetype(FONT, size * S)
+        w_ref = ft.getlength(f["ref"]) / S
+        size = size * f["ref_w"] / w_ref
+        ft = ImageFont.truetype(FONT, round(size * S))
+        w = int(ft.getlength(f["text"])) + 4 * S
+        h = int(size * 1.6 * S)
+        layer = Image.new("L", (w, h), 0)
+        asc = ft.getmetrics()[0]
+        ImageDraw.Draw(layer).text((2 * S, h - int(0.35 * size * S) - asc), f["text"], font=ft, fill=255)
+        layer = layer.resize((w // S, h // S), Image.LANCZOS)
+        ox = f["x"] - 2
+        oy = round(f["base"] - (h // S) + 0.35 * size)
+        col = Image.new("RGB", layer.size, INK)
+        out.paste(col, (ox, oy), layer)
+    return out
+
+
 def label_rgba():
-    im = Image.open(os.path.join(OUT, "reference.webp")).convert("RGB").crop(CROP)
+    im = retouch(Image.open(os.path.join(OUT, "reference.webp")).convert("RGB").crop(CROP))
+    im.save(os.path.join(OUT, "label-corrected-crop.png"))
     a = np.asarray(im).astype(np.float32)
     lum = a.mean(axis=2)
     sat = a.max(axis=2) - a.min(axis=2)
