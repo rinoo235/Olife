@@ -152,7 +152,7 @@ def ramo():
     cap = 8.8
     tr = min(0.17, CORM.track_to("LIFE", cap, (lx1 - lx0) * 0.78))
     lab.add("foil_gold", CORM.text("LIFE", cap, main.axis(yb - 4.4)[0], yb, tr, "middle")[0])
-    for txt, y in (("cold extracted", 85.2), ("500 ml", 89.0)):
+    for txt, y in (("cold extracted", 85.2), (B.VOLUME, 89.0)):
         lab.add("ink", CORM_I.text(txt, 2.0, main.axis(y)[0], y, 0.03, "middle")[0])
     # side leaves carry the descriptor along their axis
     for lf, txt in ((left, "EXTRA VIRGIN"), (right, "OLIVE OIL")):
@@ -200,7 +200,7 @@ def vetrata():
     lab.add("foil_gold", O_outer.difference(O_counter.buffer(-0.5)))
     lab.add("foil_gold", CORM.text("LIFE", cap, x0 + ring_ry * 1.64 + gap, base_y, 0.10)[0])
     lab.add("ink", MAN6.text("EXTRA VIRGIN OLIVE OIL", 1.55, 2.75, 140.6, 0.30, "middle")[0])
-    lab.add("ink", CORM_I.text("cold extracted · 500 ml", 2.1, 2.75, 145.6, 0.03, "middle")[0])
+    lab.add("ink", CORM_I.text(f"cold extracted · {B.VOLUME}", 2.1, 2.75, 145.6, 0.03, "middle")[0])
     lab.add("foil_gold", box(-1.25, 135.6, 6.75, 135.82))
     # tonal stone texture: blind-debossed growth lines around the leaf
     rings = unary_union([lf.poly.buffer(r).exterior.buffer(0.07) for r in (2.6, 3.7)]).intersection(outer.buffer(-1.6))

@@ -108,7 +108,7 @@ def integrate(lab_img):
     rgb, alpha = lab_img.convert("RGB"), lab_img.getchannel("A")
     rgb = rgb.filter(ImageFilter.GaussianBlur(0.55))
     rgb = ImageEnhance.Contrast(rgb).enhance(0.93)
-    warm = Image.new("RGB", rgb.size, (255, 236, 205))
+    warm = Image.new("RGB", rgb.size, (255, 242, 222))
     rgb = ImageChops.multiply(rgb, warm)
     a = np.asarray(rgb).astype(np.float32)
     a += np.random.default_rng(1).normal(0, 2.0, a.shape)

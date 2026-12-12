@@ -1,0 +1,80 @@
+[
+  {
+    "key": "avorio",
+    "name": "Avorio",
+    "mood": "Ivory and deep olive. Quiet, classic, the most timeless of the six.",
+    "base_name": "Ivory",
+    "base_hex": "#eee7d8",
+    "base_cmyk": "C4 M6 Y14 K0",
+    "ink_name": "Deep olive",
+    "ink": "#3d4330",
+    "ink_cmyk": "C62 M45 Y85 K45",
+    "foil_key": "foil_gold",
+    "foil_name": "Antique gold"
+  },
+  {
+    "key": "salvia",
+    "name": "Salvia",
+    "mood": "Sage leaf and forest ink. Soft, botanical, the closest to the olive tree itself.",
+    "base_name": "Sage",
+    "base_hex": "#c8cdb9",
+    "base_cmyk": "C22 M11 Y28 K0",
+    "ink_name": "Forest",
+    "ink": "#2e3a2c",
+    "ink_cmyk": "C72 M48 Y78 K52",
+    "foil_key": "foil_pale",
+    "foil_name": "Pale gold"
+  },
+  {
+    "key": "cipria",
+    "name": "Cipria",
+    "mood": "Powder rose with cocoa and rose gold. The most unexpected for olive oil, close to niche perfume.",
+    "base_name": "Powder rose",
+    "base_hex": "#e7d5ca",
+    "base_cmyk": "C7 M17 Y19 K0",
+    "ink_name": "Cocoa",
+    "ink": "#4b3a34",
+    "ink_cmyk": "C48 M64 Y62 K48",
+    "foil_key": "foil_rose",
+    "foil_name": "Rose gold"
+  },
+  {
+    "key": "terra",
+    "name": "Terra",
+    "mood": "Soft clay with terracotta umber and bronze. Warm, sun-baked, Mediterranean.",
+    "base_name": "Soft clay",
+    "base_hex": "#dcbfa8",
+    "base_cmyk": "C11 M27 Y34 K0",
+    "ink_name": "Terracotta umber",
+    "ink": "#6f4632",
+    "ink_cmyk": "C32 M70 Y82 K32",
+    "foil_key": "foil_bronze",
+    "foil_name": "Dark bronze"
+  },
+  {
+    "key": "acqua",
+    "name": "Acqua",
+    "mood": "Sea-glass green with deep sea-olive ink. Coastal and cool; the Mediterranean seen from the water.",
+    "base_name": "Sea glass",
+    "base_hex": "#c4d4d0",
+    "base_cmyk": "C25 M6 Y17 K0",
+    "ink_name": "Deep sea-olive",
+    "ink": "#2f4440",
+    "ink_cmyk": "C75 M45 Y60 K45",
+    "foil_key": "foil_pale",
+    "foil_name": "Pale gold"
+  },
+  {
+    "key": "muschio",
+    "name": "Muschio",
+    "mood": "Soft moss with cream type and champagne foil. The one mid-tone: still gentle, but with more presence.",
+    "base_name": "Moss",
+    "base_hex": "#6f7359",
+    "base_cmyk": "C50 M36 Y66 K24",
+    "ink_name": "Cream",
+    "ink": "#efe7d6",
+    "ink_cmyk": "C4 M7 Y15 K0",
+    "foil_key": "foil_champ",
+    "foil_name": "Champagne"
+  }
+]

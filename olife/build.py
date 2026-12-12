@@ -159,8 +159,13 @@ FOILS = {
     "foil_gold": ("Antique gold foil, satin", ["#5f4627", "#a8854f", "#e3cb95", "#b8945c", "#6d5230", "#c9aa72", "#7a5c35"]),
     "foil_champ": ("Champagne foil, matte-satin", ["#8c7b5b", "#cbb88f", "#f1e6c8", "#d2bf96", "#9e8b66", "#e4d4ad", "#a8946c"]),
     "foil_bronze": ("Dark bronze foil, satin", ["#4a3219", "#7f5a33", "#c39a69", "#93693c", "#553a1e", "#a97f4f", "#62441f"]),
+    "foil_rose": ("Soft rose-gold foil, satin", ["#7d5546", "#b98a76", "#ecc9b6", "#c99d87", "#8c6252", "#dab3a0", "#9a6d5c"]),
+    "foil_pale": ("Pale gold foil, matte", ["#8a7650", "#bfa877", "#eadbb2", "#c8b386", "#97835a", "#dccb9f", "#a48f63"]),
 }
-FLAT = {"foil_gold": "#b08d57", "foil_champ": "#d7c59c", "foil_bronze": "#8d6a43"}
+FLAT = {"foil_gold": "#b08d57", "foil_champ": "#d7c59c", "foil_bronze": "#8d6a43", "foil_rose": "#c99d87", "foil_pale": "#c8b386"}
+
+
+VOLUME = "500 ml"     # set per bottle (e.g. "1 litre")
 
 
 class Label:
@@ -229,7 +234,7 @@ def concept_foglia():
     for txt, yb in (("EXTRA VIRGIN", 104.2), ("OLIVE OIL", 108.6)):
         d, _ = MAN6.text(txt, 1.75, xc(yb), yb, 0.34, "middle")
         lab.add("ink", d)
-    for txt, yb in (("cold extracted", 114.6), ("500 ml", 118.6)):
+    for txt, yb in (("cold extracted", 114.6), (VOLUME, 118.6)):
         d, _ = CORM_I.text(txt, 2.2, xc(yb), yb, 0.03, "middle")
         lab.add("ink", d)
 
@@ -436,7 +441,12 @@ BASE_GRAD = {
 def label_group(lab, prefix, grain=True, detail=1.0):
     """Presentation rendering of a label (to be placed inside an SVG in mm units)."""
     cut = geom_d(lab.shape)
-    a, b, c = BASE_GRAD[lab.base]
+    th = getattr(lab, "theme", None)
+    a, b, c = th["grad"] if th else BASE_GRAD[lab.base]
+    ink = th["ink"] if th else PAL["champagne"]
+    fmap = th["foil"] if th else {}
+    deb = th.get("deboss", (0.07, 0.55)) if th else (0.07, 0.55)
+    detail = detail * (th.get("grain", 1.0) if th else 1.0)
     bx0, by0, bx1, by1 = lab.shape.bounds
     out = [f'''<defs>
 <radialGradient id="{prefix}base" gradientUnits="userSpaceOnUse" cx="{fmt((bx0+bx1)/2 - (bx1-bx0)*0.15)}" cy="{fmt(by0 + (by1-by0)*0.35)}" r="{fmt(max(bx1-bx0, by1-by0)*0.75)}">
@@ -454,13 +464,13 @@ def label_group(lab, prefix, grain=True, detail=1.0):
         if layer == "uv":
             g.append(f'<path fill="url(#{prefix}uv)" d="{d}"/>')
         elif layer == "deboss":
-            g.append(f'<path fill="#ffffff" opacity="0.07" transform="translate(0.07 0.09)" d="{d}"/>')
-            g.append(f'<path fill="#000" opacity="0.55" d="{d}"/>')
+            g.append(f'<path fill="#ffffff" opacity="{deb[0]}" transform="translate(0.07 0.09)" d="{d}"/>')
+            g.append(f'<path fill="#000" opacity="{deb[1]}" d="{d}"/>')
         elif layer == "ink":
-            g.append(f'<path fill="{PAL["champagne"]}" opacity="0.92" d="{d}"/>')
+            g.append(f'<path fill="{ink}" opacity="0.94" d="{d}"/>')
     for layer, d in lab.el:
         if layer.startswith("foil"):
-            g.append(f'<path fill="url(#{prefix}{layer})" filter="url(#{prefix}foilfx)" d="{d}"/>')
+            g.append(f'<path fill="url(#{prefix}{fmap.get(layer, layer)})" filter="url(#{prefix}foilfx)" d="{d}"/>')
     out.append(f'<g clip-path="url(#{prefix}clip)">' + "".join(g) + "</g>")
     # die-cut edge: a hair of light on the paper edge
     out.append(f'<path fill="none" stroke="#fff" stroke-opacity="0.10" stroke-width="0.12" d="{cut}"/>')
@@ -499,24 +509,31 @@ def build_print(lab):
         if not hb_.is_empty:
             bleed = bleed.difference(hb_)
     lay = lambda i, name, inner, extra="": f'<g id="{i}" inkscape:groupmode="layer" inkscape:label="{name}" {extra}>\n{inner}\n</g>'
-    groups = {"ink": [], "foil_gold": [], "foil_champ": [], "foil_bronze": [], "deboss": [], "uv": []}
+    th = getattr(lab, "theme", None)
+    groups = {k: [] for k in ["ink", "deboss", "uv"] + list(FOILS)}
     for layer, d in lab.el:
+        if th and layer.startswith("foil"):
+            layer = th["foil"].get(layer, layer)
         groups[layer].append(d)
+    base_hex = th["base_hex"] if th else PAL[lab.base]
+    base_txt = f'{th["base_name"]}: {th["base_cmyk"]}' if th else f"{lab.base}: {CMYK[lab.base]}"
+    ink_hex = th["ink"] if th else PAL["champagne"]
+    ink_txt = f'{th["ink_name"]}: {th["ink_cmyk"]}' if th else f'champagne: {CMYK["champagne"]}'
     parts = []
     parts.append(f'<!-- OLIFE {lab.title} — production artwork. Units: mm. Scale 1:1.\n'
-                 f'     Base colour {lab.base}: {CMYK[lab.base]}\n'
-                 f'     Ink: champagne {CMYK["champagne"]}\n'
+                 f'     Base colour {base_txt}\n'
+                 f'     Ink {ink_txt}\n'
                  f'     Bleed 2.0 mm outside the cut and inside every window. Safe area 2.5 mm.\n'
                  f'     CutContour = spot colour, 100% magenta, 0.25 pt, overprint. All type outlined. -->')
-    parts.append(lay("BLEED_BACKGROUND", f"Background (bleed 2mm) — {lab.base}",
-                     f'<path fill="{PAL[lab.base]}" fill-rule="evenodd" d="{geom_d(bleed)}"/>'))
+    parts.append(lay("BLEED_BACKGROUND", f"Background (bleed 2mm) — {base_txt}",
+                     f'<path fill="{base_hex}" fill-rule="evenodd" d="{geom_d(bleed)}"/>'))
     if groups["ink"]:
-        parts.append(lay("PRINT_CHAMPAGNE", "Print — champagne ink", f'<path fill="{PAL["champagne"]}" d="{" ".join(groups["ink"])}"/>'))
+        parts.append(lay("PRINT_INK", f"Print — ink {ink_txt}", f'<path fill="{ink_hex}" d="{" ".join(groups["ink"])}"/>'))
     if groups["deboss"]:
         parts.append(lay("BLIND_DEBOSS", "Blind deboss (no ink) — plate artwork", f'<path fill="#000000" opacity="0.6" d="{" ".join(groups["deboss"])}"/>'))
     if groups["uv"]:
         parts.append(lay("SPOT_UV", "Spot gloss UV (rest of label: soft-touch matte)", f'<path fill="#00a0e9" opacity="0.18" d="{" ".join(groups["uv"])}"/>'))
-    for k in ("foil_champ", "foil_bronze", "foil_gold"):
+    for k in FOILS:
         if groups[k]:
             parts.append(lay(k.upper(), f"Hot foil — {FOILS[k][0]} (spot)", f'<path fill="{FLAT[k]}" d="{" ".join(groups[k])}"/>'))
     parts.append(lay("CUTCONTOUR", "CutContour (die line)",
