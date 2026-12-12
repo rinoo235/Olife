@@ -551,7 +551,7 @@ def svg(A, mode):
 <path d="{path_d(A['paper'], 1)}" fill="{COL['paper']}"/>
 <g clip-path="url(#pp)"><path d="{line_d(A['lines'], 1)}" fill="none" stroke="{COL['gold']}" stroke-width="{lw}" stroke-linecap="round"/></g>
 <g transform="{g}"><path d="{A['text']['word']}" fill="{COL['word']}"/><path d="{ink_d}" fill="{COL['ink']}"/>
-<path d="{A['arab']}" fill="{COL['gold']}"/></g>
+<path d="{A['arab']}" fill="{COL['gold']}"/><path d="{A.get('word_gold', '')}" fill="{COL['gold']}"/></g>
 <path d="{path_d(A['dot'], 1)}" fill="{COL['ink']}"/><path d="{path_d(A['star'], 1)}" fill="{COL['gold']}"/>
 </svg>"""
     info = (f"OLife · Sinai label · flat size {A['film'].bounds[2]-A['film'].bounds[0]:.1f} x "
@@ -573,7 +573,7 @@ def svg(A, mode):
 </g>
 <g id="FOIL_GOLD" inkscape:groupmode="layer" inkscape:label="FOIL antique gold">
   <path d="{line_d(A['lines'], 1)}" fill="none" stroke="{COL['gold']}" stroke-width="{lw}" stroke-linecap="round"/>
-  <g transform="{g}"><path d="{A['arab']}" fill="{COL['gold']}"/></g>
+  <g transform="{g}"><path d="{A['arab']}" fill="{COL['gold']}"/><path d="{A.get('word_gold', '')}" fill="{COL['gold']}"/></g>
   <path d="{path_d(A['star'], 1)}" fill="{COL['gold']}"/>
 </g>
 <g id="CUTCONTOUR" inkscape:groupmode="layer" inkscape:label="CutContour (die line)">
@@ -595,7 +595,7 @@ def layer_svg(A, which):
     elif which == "gold":
         body = (f'<defs><clipPath id="pp"><path d="{path_d(A["paper"], 1)}"/></clipPath></defs>'
                 f'<g clip-path="url(#pp)"><path d="{line_d(A["lines"], 1)}" fill="none" stroke="#fff" stroke-width="{LINE_W}" stroke-linecap="round"/></g>'
-                f'<g transform="{g}"><path d="{A["arab"]}" fill="#fff"/></g><path d="{path_d(A["star"], 1)}" fill="#fff"/>')
+                f'<g transform="{g}"><path d="{A["arab"]}" fill="#fff"/><path d="{A.get("word_gold", "")}" fill="#fff"/></g><path d="{path_d(A["star"], 1)}" fill="#fff"/>')
     else:
         body = f'<path d="{path_d(A["film"], 1)}" fill="#fff"/>'
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_:.3f}mm" height="{H_:.3f}mm" '
