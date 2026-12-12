@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OLIFE — Front label concepts</title>
+<style>
+@font-face{font-family:"Cormorant";font-weight:500;src:url(fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant";font-weight:400;src:url(fonts/cormorant-garamond-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant";font-style:italic;font-weight:400;src:url(fonts/cormorant-garamond-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Italiana";src:url(fonts/italiana-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Bodoni";font-weight:500;src:url(fonts/bodoni-moda-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Manrope";font-weight:300;src:url(fonts/manrope-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:"Manrope";font-weight:500;src:url(fonts/manrope-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Manrope";font-weight:600;src:url(fonts/manrope-latin-600-normal.woff2) format("woff2")}
+:root{--bg:#0e0f0b;--panel:#15170f;--line:#2b2c22;--ink:#e9dfc6;--mute:#9b937e;--gold:#b08d57;--champ:#d9c9a5}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font-family:Manrope,system-ui,sans-serif;font-weight:300;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1440px;margin:0 auto;padding:0 64px}
+.eyebrow{font-weight:600;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
+h1,h2,h3{font-family:Cormorant,serif;font-weight:400;margin:0;letter-spacing:.01em}
+p{margin:0 0 1em;color:#cfc6af;max-width:62ch}
+em{font-family:Cormorant,serif;font-size:1.15em;color:var(--champ)}
+img{display:block;max-width:100%}
+
+/* cover */
+.cover{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:48px;padding-top:64px;padding-bottom:64px;border-bottom:1px solid var(--line)}
+.cover h1{font-family:Italiana,serif;font-size:clamp(96px,13vw,200px);line-height:.85;letter-spacing:.14em;color:var(--champ);margin:28px 0 24px}
+.cover .sub{font-family:Cormorant,serif;font-style:italic;font-size:30px;color:#cbbf9f;line-height:1.25;max-width:20ch;margin-bottom:36px}
+.cover .lineup{background:radial-gradient(ellipse at 50% 40%,#2b2a1e,#0e0f0b 70%);border-radius:2px}
+.brief{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px;border-top:1px solid var(--line);padding-top:24px}
+.brief div{font-size:13px;color:var(--mute)}
+.brief b{display:block;font-weight:600;color:var(--ink);letter-spacing:.2em;font-size:10.5px;text-transform:uppercase;margin-bottom:6px}
+
+/* concept */
+.concept{padding-top:120px;padding-bottom:96px;border-bottom:1px solid var(--line)}
+.c-head{display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:end;margin-bottom:56px}
+.c-num{font-family:Cormorant,serif;font-size:180px;line-height:.75;color:#3a3826}
+.c-head h2{font-size:84px;line-height:.9}
+.c-head h2 span{font-style:italic;color:var(--mute);font-size:.45em;display:block;margin-top:14px;letter-spacing:.02em}
+.c-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:start}
+.mock{border-radius:2px;overflow:hidden}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:28px}
+.lbl{font-weight:600;font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--mute);margin:0 0 14px}
+.idea p:first-of-type{font-family:Cormorant,serif;font-size:26px;line-height:1.3;color:var(--ink)}
+.pair{display:grid;grid-template-columns:.8fr 1.2fr;gap:20px;margin:32px 0}
+.pair figure{margin:0}
+.pair figcaption{font-size:12px;color:var(--mute);margin-top:10px}
+.flat{background:#7d786c;display:flex;align-items:center;justify-content:center;padding:18px;height:420px}
+.flat img{max-height:100%;width:auto}
+.close img{width:100%}
+.die{background:#ebe7de;padding:12px;margin-top:40px}
+.specs{display:grid;grid-template-columns:150px 1fr;gap:0;border-top:1px solid var(--line);margin-top:8px}
+.specs dt,.specs dd{margin:0;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.specs dt{font-weight:600;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);padding-top:15px}
+.specs dd{color:#d6ccb3}
+.sw{display:flex;gap:8px;margin-top:22px}
+.sw i{flex:1;height:46px;border-radius:1px;position:relative;font-style:normal}
+.sw i span{position:absolute;bottom:-20px;left:0;font-size:10px;color:var(--mute);letter-spacing:.08em;white-space:nowrap}
+
+/* verdict */
+.verdict{padding-top:120px;padding-bottom:120px}
+.verdict h2{font-size:84px;line-height:.95;margin:18px 0 48px}
+.rank{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.rank .panel{display:flex;flex-direction:column}
+.rank .r{font-family:Cormorant,serif;font-size:64px;line-height:1;color:var(--gold)}
+.rank h3{font-size:34px;margin:8px 0 12px}
+.rank .tag{font-weight:600;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--bg);background:var(--gold);display:inline-block;padding:4px 10px;margin-bottom:14px;align-self:flex-start}
+.rank p{font-size:14.5px}
+.sig{display:grid;grid-template-columns:1fr 1.25fr;gap:56px;margin-top:80px;align-items:center}
+.sig h3{font-size:54px;line-height:1;margin:14px 0 24px}
+.sig ul{padding-left:18px;color:#cfc6af;margin:0}
+.sig li{margin-bottom:10px}
+.files{margin-top:80px;border-top:1px solid var(--line);padding-top:32px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;font-size:13px;color:var(--mute)}
+.files b{display:block;color:var(--ink);font-weight:600;letter-spacing:.18em;font-size:10.5px;text-transform:uppercase;margin-bottom:8px}
+.files a{color:var(--champ);text-decoration:none;border-bottom:1px solid #4a4532}
+footer{padding:40px 0 80px;color:#6f6a5a;font-size:12px}
+@media (max-width:980px){.wrap{padding:0 22px}.cover,.c-grid,.sig,.rank,.files,.brief{grid-template-columns:1fr}.mock{position:static}.c-num{font-size:110px}.c-head h2,.verdict h2{font-size:56px}}
+</style>
+</head>
+<body>
+
+<header class="wrap cover">
+  <div>
+    <div class="eyebrow">OLIFE · Packaging · Front label concepts · Round 01</div>
+    <h1>OLIFE</h1>
+    <div class="sub">Three die-cut labels where the silhouette is the idea.</div>
+    <p>Each direction is a different shape, a different typeface and a different way of using the glass. None of them is a rectangle with something printed on it. In all three the label is dark and matte, and the oil does the shining: the label frames the oil, and in two of them the oil shows through a cut in the label.</p>
+    <div class="brief">
+      <div><b>Bottle</b>500 ml round flint glass, long gentle shoulder, Ø 72 mm body</div>
+      <div><b>Palette</b>Black-olive, forest, charcoal. Antique gold, bronze and champagne used sparingly</div>
+      <div><b>Deliverables</b>Silhouette, flat art, bottle mockup, close-up, rationale, print spec and production SVGs for each label</div>
+    </div>
+  </div>
+  <div class="lineup"><img src="mockup/olife-lineup.svg" alt="The three OLIFE label concepts side by side on bottles"></div>
+</header>
+
+<!-- ============================== I -->
+<section class="wrap concept" id="foglia">
+  <div class="c-head"><div class="c-num">I</div><h2>Foglia<span>The window leaf: the oil writes the O</span></h2></div>
+  <div class="c-grid">
+    <div class="mock"><img src="mockup/olife-foglia-mockup.svg" alt="Foglia label on bottle"></div>
+    <div>
+      <div class="idea">
+        <div class="lbl">The idea</div>
+        <p>The label is one olive leaf, cut with its own stalk. The O of OLIFE isn't printed on it. It's cut out of it.</p>
+        <p>The counter of the O is a window in the label, so the oil itself fills the letter. Each harvest is a slightly different colour, so each vintage gets its own gold O. As the bottle is used, the O empties too. Under it, <em>LIFE</em> is set in Cormorant Garamond, whose diagonal stress matches the tilted counter. The cut-out O is a logo that only works because the bottle is clear.</p>
+        <p>The secondary leaf veins are blind-debossed with no ink, so you only see them when light hits the surface at an angle. They're a detail for the person holding the bottle, not for someone looking at the shelf.</p>
+      </div>
+      <div class="pair">
+        <figure><div class="flat"><img src="display/olife-foglia.svg" alt="Foglia flat label"></div><figcaption>Front label, flat, 46 × 158 mm</figcaption></figure>
+        <figure class="close"><img src="closeup/olife-foglia-closeup.svg" alt="Foglia close-up"><figcaption>Close-up: foil O registered to the die-cut window, with blind-debossed veins and textured stock</figcaption></figure>
+      </div>
+      <div class="panel">
+        <div class="lbl">Silhouette &amp; production</div>
+        <dl class="specs">
+          <dt>Die-cut</dt><dd>Lanceolate leaf, asymmetric, on an S-curved midrib, with a 10 mm petiole. Tip radius 0.9 mm so the tips don't lift. Inner cut: a Garalde O counter (17 × 34 mm, tilted 14°), weeded out.</dd>
+          <dt>Stock</dt><dd>Felt-textured, wet-strength wine-label paper, dyed black-olive all the way through so the cut edge never shows a white core. Fedrigoni and Manter make this kind of stock.</dd>
+          <dt>Foil</dt><dd>Antique gold satin hot foil on the O ring, LIFE and the tapered midrib. The foil runs 0.5 mm into the window so registration drift never leaves a dark sliver.</dd>
+          <dt>Emboss</dt><dd>Blind deboss on the secondary veins, about 0.15 mm, on a brass plate. Light sculpting on the foil O.</dd>
+          <dt>Print</dt><dd>Champagne ink (one Pantone) for the descriptor. No other colour.</dd>
+          <dt>Placement</dt><dd>Vertical and centred on the front, 5 mm below where the shoulder ends.</dd>
+        </dl>
+        <div class="sw"><i style="background:#1b2015"><span>Black-olive</span></i><i style="background:linear-gradient(110deg,#6d5230,#e3cb95,#a8854f)"><span>Antique gold</span></i><i style="background:#d9c9a5"><span>Champagne</span></i><i style="background:linear-gradient(90deg,#7b7414,#d8b843,#94861c)"><span>The oil</span></i></div>
+        <div class="die"><img src="print/olife-foglia-print.svg" alt="Foglia production artwork with die-line"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== II -->
+<section class="wrap concept" id="portico">
+  <div class="c-head"><div class="c-num">II</div><h2>Portico<span>A Rationalist building profile, with the oil as its sky</span></h2></div>
+  <div class="c-grid">
+    <div class="mock"><img src="mockup/olife-portico-mockup.svg" alt="Portico label on bottle"></div>
+    <div>
+      <div class="idea">
+        <div class="lbl">The idea</div>
+        <p>The label is drawn like an architectural elevation: a tower, a cove, a plinth and a quarter-arch.</p>
+        <p>It comes from Italian Rationalism: the Colosseo Quadrato, Aldo Rossi's drawings, De Chirico's empty piazzas. The label covers the left side and the base of the front, and the upper right is left empty on purpose. The glass and oil fill that space like sky above a building, so the empty part is as much a part of the design as the label. <em>OLIFE</em> runs up the tower in Bodoni Moda, like an inscription carved on a façade.</p>
+        <p>One arched window is cut through the tower. The oil behind it glows like a window lit at dusk. It's the one small surprise in an otherwise quiet, ordered design.</p>
+      </div>
+      <div class="pair">
+        <figure><div class="flat"><img src="display/olife-portico.svg" alt="Portico flat label"></div><figcaption>Front label, flat, 62 × 128 mm</figcaption></figure>
+        <figure class="close"><img src="closeup/olife-portico-closeup.svg" alt="Portico close-up"><figcaption>Close-up: concave cove and convex arch, champagne foil wordmark, bronze hairlines, gloss tower against a soft-touch plinth</figcaption></figure>
+      </div>
+      <div class="panel">
+        <div class="lbl">Silhouette &amp; production</div>
+        <dl class="specs">
+          <dt>Die-cut</dt><dd>An L-shaped profile: a stepped tower (11 / 20 mm), a concave cove (R16), the plinth, and a convex quarter-arch (R22). Every corner is radiused 0.6 mm. Inner cut: an arched window, 5 × 9.5 mm.</dd>
+          <dt>Stock</dt><dd>Smooth uncoated deep-forest stock with soft-touch matte lamination.</dd>
+          <dt>Spot UV</dt><dd>Gloss UV on the whole tower and matte on the plinth: polished stone against honed stone. You see it when the bottle turns in the light.</dd>
+          <dt>Foil</dt><dd>Champagne matte-satin foil on the wordmark. Dark bronze foil on the arch hairline, the window frame and the rule.</dd>
+          <dt>Print</dt><dd>Champagne ink for the descriptor, the volume and the "Raccolto" vintage line.</dd>
+          <dt>Placement</dt><dd>Off-centre: the tower sits on the left edge of the front face and the plinth 26 mm above the base.</dd>
+        </dl>
+        <div class="sw"><i style="background:#11251b"><span>Forest</span></i><i style="background:linear-gradient(110deg,#9e8b66,#f1e6c8,#cbb88f)"><span>Champagne foil</span></i><i style="background:linear-gradient(110deg,#553a1e,#c39a69,#7f5a33)"><span>Bronze foil</span></i><i style="background:#d9c9a5"><span>Champagne</span></i></div>
+        <div class="die"><img src="print/olife-portico-print.svg" alt="Portico production artwork with die-line"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== III -->
+<section class="wrap concept" id="goccia">
+  <div class="c-head"><div class="c-num">III</div><h2>Goccia<span>The drip: a label that runs down the bottle</span></h2></div>
+  <div class="c-grid">
+    <div class="mock"><img src="mockup/olife-goccia-mockup.svg" alt="Goccia label on bottle"></div>
+    <div>
+      <div class="idea">
+        <div class="lbl">The idea</div>
+        <p>Most labels sit on the bottle. This one runs down it.</p>
+        <p>A collar wraps the neck, and a single drop of oil seems to run from it over the shoulder, ending in a bead halfway down the body. It's the drip every olive-oil bottle gets, made into the brand. <em>OLIFE</em> is set down the drip in Italiana, the way a fashion house sets its name on a spine, so it feels more like a perfume counter than a grocery shelf.</p>
+        <p>From across a room it reads as a black line and a dot: an exclamation mark on the shelf. Up close, the collar gives the provenance as one continuous line of type around the neck.</p>
+      </div>
+      <div class="pair">
+        <figure><div class="flat"><img src="display/olife-goccia.svg" alt="Goccia flat label"></div><figcaption>One-piece flat die-cut, 99 × 202 mm. The collar is unrolled for a conical neck.</figcaption></figure>
+        <figure class="close"><img src="closeup/olife-goccia-closeup.svg" alt="Goccia close-up"><figcaption>Close-up: the collar's type wraps the neck, the ribbon flares into the drip, and a foil Italiana O sits on matte black</figcaption></figure>
+      </div>
+      <div class="panel">
+        <div class="lbl">Silhouette &amp; production</div>
+        <dl class="specs">
+          <dt>Die-cut</dt><dd>One piece. The collar is a true annular sector (R71.4 / R81.6 mm) unrolled from the neck cone, with a 6 mm overlap at the back. A 17 mm ribbon with a slight liquid wobble leaves it and ends in a Ø 34 mm drop with a meniscus fillet.</dd>
+          <dt>Stock</dt><dd>A conformable 60–70 µm black PP film with an embossed paper texture, or a thin black wet-strength paper. The ribbon is narrow so it follows the shoulder without creasing.</dd>
+          <dt>Foil</dt><dd>Antique gold satin foil on the wordmark, the collar "OLIFE", both collar hairlines and the drop icon.</dd>
+          <dt>Print</dt><dd>Champagne ink for the collar provenance line and the descriptor in the drop.</dd>
+          <dt>Application</dt><dd>Two steps: wrap the collar, then smooth the ribbon down onto the body. Needs a sample run on the production bottle to confirm the shoulder geometry.</dd>
+          <dt>Placement</dt><dd>Neck to mid-body, centred. Covers the least glass of the three, so the most oil is on show.</dd>
+        </dl>
+        <div class="sw"><i style="background:#151413"><span>Charcoal</span></i><i style="background:linear-gradient(110deg,#6d5230,#e3cb95,#a8854f)"><span>Antique gold</span></i><i style="background:#d9c9a5"><span>Champagne</span></i><i style="background:#3b2a1d"><span>Earth (scene)</span></i></div>
+        <div class="die"><img src="print/olife-goccia-print.svg" alt="Goccia production artwork with die-line"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== verdict -->
+<section class="wrap verdict">
+  <div class="eyebrow">Creative director's recommendation</div>
+  <h2>The signature is Foglia.<br><span style="font-style:italic;color:var(--mute)">Goccia is the showstopper.</span></h2>
+  <div class="rank">
+    <div class="panel"><div class="r">01</div><span class="tag">Signature</span><h3>Foglia</h3>
+      <p>The strongest brand asset of the three, because its idea works off the label too. The oil-filled O can become the logo, the top of the cap, a deboss on the base of the bottle, a cut-out window in the gift box, the favicon. It shows the product through the brand name. At a distance you see a dark leaf on golden oil with a glowing O. It's also the easiest to make: one piece, applied flat, on a standard die.</p></div>
+    <div class="panel"><div class="r">02</div><span class="tag" style="background:var(--champ)">Showstopper</span><h3>Goccia</h3>
+      <p>Nobody has seen this one before, and it stops people at the shelf more than the others. A label that drips from the neck is easy to remember and photographs well. It's also the riskiest to apply: it needs a conformable stock, the shoulder geometry checked, and two-step labelling. Use it for a limited harvest or "Riserva" edition, where the extra cost is part of what makes it special.</p></div>
+    <div class="panel"><div class="r">03</div><span class="tag" style="background:#8d6a43">Connoisseur</span><h3>Portico</h3>
+      <p>The most refined typography and the most composed use of empty space. It's quieter, so it wins on second look rather than first. It suits a single-estate or organic line, or the gift tin, where its architectural feel can carry a whole range.</p></div>
+  </div>
+
+  <div class="sig">
+    <img src="mockup/olife-foglia-mockup.svg" alt="Foglia — recommended signature" style="max-height:760px;margin:auto">
+    <div>
+      <div class="eyebrow">Why Foglia becomes OLIFE's signature</div>
+      <h3>A logo you can only<br>make with clear glass.</h3>
+      <ul>
+        <li><b>It owns a shape.</b> The leaf is the olive's own silhouette, and its asymmetry, S-curved midrib and stalk keep it from looking like a stock icon.</li>
+        <li><b>It owns a letter.</b> The window O is easy to protect, easy to remember, and works at any size, from a cap top to a billboard.</li>
+        <li><b>It uses the product.</b> The O fills with whatever this year's oil looks like. Colour changes between harvests become part of the story.</li>
+        <li><b>It builds a system.</b> The same leaf can hold different coloured stocks for a range, for example black-olive for the core oil, forest for organic and earth for a Riserva. The foil O stays constant.</li>
+        <li><b>It's practical.</b> One flat label, one die, one foil, one ink and a blind deboss. Unit cost is in line with premium wine labels.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="files">
+    <div><b>Production SVG</b>Layered, 1:1 mm, all type outlined: bleed, print, foil, deboss/UV, CutContour and info.<br><a href="print/olife-foglia-print.svg">Foglia</a> · <a href="print/olife-portico-print.svg">Portico</a> · <a href="print/olife-goccia-print.svg">Goccia</a></div>
+    <div><b>Die-lines only</b>The die-cut path alone, as a magenta CutContour stroke.<br><a href="print/olife-foglia-dieline.svg">Foglia</a> · <a href="print/olife-portico-dieline.svg">Portico</a> · <a href="print/olife-goccia-dieline.svg">Goccia</a></div>
+    <div><b>Presentation art</b>Flat labels with foil, grain and deboss rendered.<br><a href="display/olife-foglia.svg">Foglia</a> · <a href="display/olife-portico.svg">Portico</a> · <a href="display/olife-goccia.svg">Goccia</a></div>
+    <div><b>Source</b><a href="build.py">build.py</a> generates every file. Shapes are parametric, so leaf width, window size and arch radii can be changed and regenerated.</div>
+  </div>
+</section>
+<footer class="wrap">OLIFE — front label concepts, round 01. Type: Cormorant Garamond, Bodoni Moda, Italiana, Manrope (all SIL Open Font License).</footer>
+</body>
+</html>
