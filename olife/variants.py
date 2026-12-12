@@ -302,10 +302,14 @@ def twig_front(prefix, lab):
         t = Transform().translate(x, y).rotate(math.radians(slope)).scale(math.cos(th), 1).translate(-adv / 2, 0).scale(s, -s)
         (gold if br else ink).append(MAN6.glyph(name, t))
     lines = unary_union([LineString(edge(NECK_Y0 + o)[6:-6]).buffer(0.07) for o in (1.0, NECK_H - 1.0)])
-    return (f'<path d="{geom_d(band)}" fill="#1b2015"/>'
-            f'<path d="{geom_d(lines)}" fill="url(#{prefix}foil_gold)"/>'
-            f'<path d="{" ".join(ink)}" fill="{PAL["champagne"]}" opacity="0.9"/>'
-            f'<path d="{" ".join(gold)}" fill="url(#{prefix}foil_gold)"/>'
+    th_ = getattr(lab, "theme", None)
+    band_c = th_["base_hex"] if th_ else "#1b2015"
+    ink_c = th_["ink"] if th_ else PAL["champagne"]
+    foil = th_["foil"].get("foil_gold", "foil_gold") if th_ else "foil_gold"
+    return (f'<path d="{geom_d(band)}" fill="{band_c}"/>'
+            f'<path d="{geom_d(lines)}" fill="url(#{prefix}{foil})"/>'
+            f'<path d="{" ".join(ink)}" fill="{ink_c}" opacity="0.9"/>'
+            f'<path d="{" ".join(gold)}" fill="url(#{prefix}{foil})"/>'
             f'<path d="{geom_d(band)}" fill="url(#{prefix}tws)"/>'
             f'<defs><linearGradient id="{prefix}tws" gradientUnits="userSpaceOnUse" x1="-15.5" x2="15.5" y1="0" y2="0">'
             f'<stop offset="0" stop-color="#000" stop-opacity="0.7"/><stop offset="0.3" stop-color="#fff" stop-opacity="0.08"/>'

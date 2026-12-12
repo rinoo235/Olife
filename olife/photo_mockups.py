@@ -71,6 +71,8 @@ def neck_svg(lab, kind):
     yb = 46.2 if kind == "goccia" else V.NECK_Y0 + V.NECK_H
     lower = Label(lab.key, lab.title, lab.base, lab.shape.intersection(box(-60, -0.3, 60, 260)))
     lower.el = list(lab.el)
+    if getattr(lab, "theme", None):
+        lower.theme = lab.theme
     band = B.collar_mockup("n_", lab) if kind == "goccia" else V.twig_front("n_", lab)
     x0, y0, x1, y1 = lower.shape.bounds
     vx, vy = min(x0, -17) - 2, yb - 12.5

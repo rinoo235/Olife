@@ -58,7 +58,7 @@ PALETTES = [
 
 
 def theme(p):
-    light = p["key"] != "muschio"
+    light = not p.get("dark") and p["key"] != "muschio"
     return dict(grad=(shade(p["base_hex"], 1.05), p["base_hex"], shade(p["base_hex"], 0.93)),
                 base_hex=p["base_hex"], base_name=p["base_name"], base_cmyk=p["base_cmyk"],
                 ink=p["ink"], ink_name=p["ink_name"], ink_cmyk=p["ink_cmyk"],
