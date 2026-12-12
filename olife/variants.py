@@ -302,7 +302,7 @@ def twig_front(prefix, lab):
         t = Transform().translate(x, y).rotate(math.radians(slope)).scale(math.cos(th), 1).translate(-adv / 2, 0).scale(s, -s)
         (gold if br else ink).append(MAN6.glyph(name, t))
     lines = unary_union([LineString(edge(NECK_Y0 + o)[6:-6]).buffer(0.07) for o in (1.0, NECK_H - 1.0)])
-    th_ = getattr(lab, "theme", None)
+    th_ = getattr(lab, "collar_theme", None) or getattr(lab, "theme", None)
     band_c = th_["base_hex"] if th_ else "#1b2015"
     ink_c = th_["ink"] if th_ else PAL["champagne"]
     foil = th_["foil"].get("foil_gold", "foil_gold") if th_ else "foil_gold"
