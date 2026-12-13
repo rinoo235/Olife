@@ -1,0 +1,10 @@
+# OLife project notes
+
+## Bottle mockups: always use the client's bottle
+Whenever the label, logo or any packaging is shown "on the bottle", use the client's real bottle:
+`packaging/reference/bottle-marasca-1l.png`. It is a 1 L square (Marasca) bottle in antique-green glass with a gold aluminium cap.
+Never draw or substitute a generic bottle.
+
+- Generate it with `python3 packaging/tools/build.py && python3 packaging/tools/bottle.py`. This writes `packaging/olife-bottle.png`.
+- `bottle.py` puts the die-cut label on the bottle's flat front face, matching the photo's perspective and its ~3° lean. It also removes the shop's green price sticker and matches the label to the room's warm lighting.
+- To move or resize the label on the bottle, change `TOP_Y` and `FILL` in `bottle.py`.
