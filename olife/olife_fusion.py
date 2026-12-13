@@ -20,6 +20,8 @@ import olife_marks as M
 from olife_marks import ring_O, drop, taper, setw, union, ellipse
 
 PLAY5 = Font("HC_Playfair_Display_normal_500.ttf")
+CORM_I6 = Font("Cormorant_Garamond_italic_600.ttf")
+LIFE_FONT = CORM_I6
 CAP = 96
 
 
@@ -69,11 +71,11 @@ def sprig(Lb):
 def fusione(swash=False):
     rx, ry = 52, 76
     cx, cy = rx, -ry
-    O, inner = ring_O(cx, cy, rx, ry, thick=16.5, thin=3.0)
+    O, inner = ring_O(cx, cy, rx, ry, thick=14.5, thin=2.8)
     pts = chaikin([(cx - 11, -1.4), (cx - 3.5, 0.5), (cx, 4.6), (cx + 3.5, 0.5), (cx + 11, -1.4)], 4)
     pinch = Polygon(pts + [(cx + 11, -4), (cx - 11, -4)]).buffer(0)
     d = drop(cx, 8.0, 32, 20)
-    life, w = setw(PLAY5, "Life", CAP, cx + rx + 9)
+    life, w = setw(LIFE_FONT, "Life", CAP, cx + rx + 4)
     L = life[0][1]
     Lb = L.bounds
     parts = [O, pinch] + [g for _, g, _, _ in life]
@@ -88,7 +90,7 @@ def fusione(swash=False):
     ink = union(parts + [sp])
     notes = [(cx, 2.4, "the O of the third label: the hairline gathers and lets go of a gold drop"),
              (Lb[0] + 30, Lb[1] - 40, "olive leaves and one olive grow from the top of the L"),
-             (life[3][2] + 14, -CAP * 0.62, "high-contrast serif with ball terminals, as on the first label")]
+             (life[3][2] + 14, -CAP * 0.62, "the calligraphic Garamond italic of the first label")]
     if swash:
         notes.append((life[2][2] + 18, 7.5, "the L's foot runs on under the word as a hairline swash"))
     x1 = max(union([ink, d]).bounds[2], 0)
