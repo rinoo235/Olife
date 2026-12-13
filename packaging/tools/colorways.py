@@ -1,0 +1,101 @@
+"""Alternative colourways of the die-cut label, shown flat (no bottle).
+
+  python3 tools/build.py && python3 tools/colorways.py
+writes colorways/<name>.svg + .png for each colourway and colorways/olife-colorways.png (comparison sheet).
+"""
+import os, re, subprocess, tempfile
+from io import BytesIO
+from fontTools.ttLib import TTFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, '..')
+OUT = os.path.join(ROOT, 'colorways')
+os.makedirs(OUT, exist_ok=True)
+
+def hx(c): return tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
+def mix(a, b, t):
+    a, b = hx(a), hx(b)
+    return '#%02X%02X%02X' % tuple(round(x + (y - x) * t) for x, y in zip(a, b))
+
+# colour families used by build.py, by role
+BASE = dict(
+    paper_hi='#F1E8D5', paper='#ECE2CD', paper_lo='#E2D5BC', rim='#FBF6EA',
+    ink='#3B3C22', leaf='#3F4024', leaf_a='#3A3B20', leaf_b='#4C4C2C', vein='#C9C39A',
+    gold_hi='#DCBE7C', gold='#C4A158', gold_mid='#C9AA68', gold_lo='#A8853A',
+    drop_a='#9E8040', drop_b='#B99A57', drop_c='#CDB173',
+)
+
+def palette(paper, ink, gold, leaf=None, vein=None, drop=None):
+    leaf = leaf or ink
+    drop = drop or gold
+    return dict(
+        paper_hi=mix(paper, '#FFFFFF', .12), paper=paper, paper_lo=mix(paper, '#000000', .06),
+        rim=mix(paper, '#FFFFFF', .4),
+        ink=ink, leaf=leaf, leaf_a=mix(leaf, '#000000', .08), leaf_b=mix(leaf, '#FFFFFF', .1),
+        vein=vein or mix(leaf, paper, .55),
+        gold_hi=mix(gold, '#FFFFFF', .3), gold=gold, gold_mid=mix(gold, '#FFFFFF', .08),
+        gold_lo=mix(gold, '#000000', .18),
+        drop_a=mix(drop, '#000000', .2), drop_b=drop, drop_c=mix(drop, '#FFFFFF', .2),
+    )
+
+COLORWAYS = [
+    ('noir-gold',        'Noir & Gold',          palette('#1D1D19', '#D9BE84', '#C9A35A', vein='#7A6A45')),
+    ('olive-grove',      'Olive Grove',          palette('#3D4127', '#EFE5CF', '#CDAE6A', vein='#8E8B66')),
+    ('sage-mist',        'Sage Mist',            palette('#CDD1B6', '#2E3520', '#A88A48', drop='#B4924C')),
+    ('sinai-terracotta', 'Sinai Terracotta',     palette('#B8613F', '#F6EBD8', '#F0D39A', drop='#F0CF8A', vein='#D9A285')),
+    ('ivory-emerald',    'Ivory & Emerald',      palette('#FAF7F0', '#1E4A37', '#B8924A', vein='#8FB0A0')),
+]
+
+# ---------------------------------------------------------------- label artwork, die-cut, no board
+svg0 = open(os.path.join(ROOT, 'olife-label.svg')).read()
+svg0 = re.sub(r'<rect width="\d+" height="\d+" fill="(url\(#boardGrad\)|#000)"[^>]*/>\n', '', svg0)
+LX, LY, LW, LH = 140, 100, 816, 1150
+svg0 = re.sub(r'viewBox="[^"]+" width="\d+" height="\d+"',
+              f'viewBox="{LX} {LY} {LW} {LH}" width="{LW}" height="{LH}"', svg0, count=1)
+svg0 = svg0.replace('flood-opacity=".55"', 'flood-opacity=".28"').replace('flood-opacity=".45"', 'flood-opacity=".25"')
+
+def recolor(svg, pal):
+    for role, old in BASE.items():
+        svg = re.sub(re.escape(old), pal[role], svg, flags=re.I)
+    return svg
+
+env = dict(os.environ)
+env.setdefault('NODE_PATH', subprocess.run(['npm', 'root', '-g'], capture_output=True, text=True).stdout.strip())
+pngs = []
+for slug, name, pal in COLORWAYS:
+    svg = recolor(svg0, pal).replace('OLife — Extra Virgin Olive Oil label', f'OLife label — {name}')
+    p_svg, p_png = os.path.join(OUT, f'{slug}.svg'), os.path.join(OUT, f'{slug}.png')
+    open(p_svg, 'w').write(svg)
+    subprocess.run(['node', os.path.join(HERE, 'render.js'), p_svg, p_png, '2', '1'], check=True, env=env)
+    pngs.append((name, pal, p_png))
+    print('wrote', slug)
+
+# ---------------------------------------------------------------- comparison sheet
+def pil_font(woff2, size):
+    f = TTFont(os.path.join(ROOT, 'fonts', woff2)); f.flavor = None
+    b = BytesIO(); f.save(b); b.seek(0)
+    return ImageFont.truetype(b, size)
+
+cell_w, cell_h, pad = 820, 1300, 70
+sheet = Image.new('RGB', (pad + len(pngs) * (cell_w + pad), cell_h + 330), '#E9E5DD')
+d = ImageDraw.Draw(sheet)
+title_f = pil_font('cormorant-garamond-latin-600-italic.woff2', 76)
+name_f = pil_font('inter-latin-500-normal.woff2', 34)
+hex_f = pil_font('inter-latin-400-normal.woff2', 22)
+d.text((pad, 60), 'OLife — label colourways', font=title_f, fill='#2E2F1E')
+for i, (name, pal, p) in enumerate(pngs):
+    im = Image.open(p).convert('RGBA')
+    im.thumbnail((cell_w, cell_h - 80), Image.LANCZOS)
+    x = pad + i * (cell_w + pad) + (cell_w - im.width) // 2
+    y = 190
+    sheet.paste(im, (x, y), im)
+    ty = y + im.height + 40
+    cx = pad + i * (cell_w + pad)
+    d.text((cx, ty), f'{i + 1:02d}  {name}', font=name_f, fill='#2E2F1E')
+    for k, role in enumerate(('paper', 'ink', 'gold')):
+        sx = cx + k * 230
+        d.rounded_rectangle((sx, ty + 62, sx + 40, ty + 102), 8, fill=pal[role], outline='#00000022')
+        d.text((sx + 52, ty + 70), f'{role.capitalize()} {pal[role]}', font=hex_f, fill='#5A5A4A')
+sheet.save(os.path.join(OUT, 'olife-colorways.png'))
+print('wrote olife-colorways.png', sheet.size)
