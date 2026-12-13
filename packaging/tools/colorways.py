@@ -1,7 +1,8 @@
 """Alternative colourways of the die-cut label, shown flat (no bottle).
 
   python3 tools/build.py && python3 tools/colorways.py
-writes colorways/<name>.svg + .png for each colourway and colorways/olife-colorways.png (comparison sheet).
+writes colorways/<name>.svg + .png for each colourway, plus one comparison sheet per set:
+colorways/olife-colorways.png and colorways/olife-colorways-soft.png (muted light papers, like Sage Mist).
 """
 import os, re, subprocess, tempfile
 from io import BytesIO
@@ -47,6 +48,17 @@ COLORWAYS = [
     ('ivory-emerald',    'Ivory & Emerald',      palette('#FAF7F0', '#1E4A37', '#B8924A', vein='#8FB0A0')),
 ]
 
+# soft set: muted light papers with deep ink and antique gold, in the Sage Mist family
+SOFT = [
+    ('dusty-rose',     'Dusty Rose',     palette('#E3CFC6', '#4A2E2A', '#A6824A')),
+    ('desert-sand',    'Desert Sand',    palette('#E2D2B4', '#43361F', '#9E7C3A')),
+    ('powder-blue',    'Powder Blue',    palette('#C9D4D8', '#22384A', '#A08750')),
+    ('lavender-haze',  'Lavender Haze',  palette('#D6D0DE', '#3A3050', '#A3864E')),
+    ('pistachio',      'Pistachio',      palette('#D8DEB5', '#34441B', '#A1853F')),
+    ('apricot-clay',   'Apricot Clay',   palette('#EDCDB2', '#5A321E', '#A2763A')),
+    ('stone-grey',     'Stone Grey',     palette('#D4D1C9', '#2B2B27', '#A4874C')),
+]
+
 # ---------------------------------------------------------------- label artwork, die-cut, no board
 svg0 = open(os.path.join(ROOT, 'olife-label.svg')).read()
 svg0 = re.sub(r'<rect width="\d+" height="\d+" fill="(url\(#boardGrad\)|#000)"[^>]*/>\n', '', svg0)
@@ -62,40 +74,50 @@ def recolor(svg, pal):
 
 env = dict(os.environ)
 env.setdefault('NODE_PATH', subprocess.run(['npm', 'root', '-g'], capture_output=True, text=True).stdout.strip())
-pngs = []
-for slug, name, pal in COLORWAYS:
-    svg = recolor(svg0, pal).replace('OLife — Extra Virgin Olive Oil label', f'OLife label — {name}')
-    p_svg, p_png = os.path.join(OUT, f'{slug}.svg'), os.path.join(OUT, f'{slug}.png')
-    open(p_svg, 'w').write(svg)
-    subprocess.run(['node', os.path.join(HERE, 'render.js'), p_svg, p_png, '2', '1'], check=True, env=env)
-    pngs.append((name, pal, p_png))
-    print('wrote', slug)
 
-# ---------------------------------------------------------------- comparison sheet
+def render_set(colorways):
+    pngs = []
+    for slug, name, pal in colorways:
+        svg = recolor(svg0, pal).replace('OLife — Extra Virgin Olive Oil label', f'OLife label — {name}')
+        p_svg, p_png = os.path.join(OUT, f'{slug}.svg'), os.path.join(OUT, f'{slug}.png')
+        open(p_svg, 'w').write(svg)
+        subprocess.run(['node', os.path.join(HERE, 'render.js'), p_svg, p_png, '2', '1'], check=True, env=env)
+        pngs.append((name, pal, p_png))
+        print('wrote', slug)
+    return pngs
+
 def pil_font(woff2, size):
     f = TTFont(os.path.join(ROOT, 'fonts', woff2)); f.flavor = None
     b = BytesIO(); f.save(b); b.seek(0)
     return ImageFont.truetype(b, size)
 
-cell_w, cell_h, pad = 820, 1300, 70
-sheet = Image.new('RGB', (pad + len(pngs) * (cell_w + pad), cell_h + 330), '#E9E5DD')
-d = ImageDraw.Draw(sheet)
-title_f = pil_font('cormorant-garamond-latin-600-italic.woff2', 76)
-name_f = pil_font('inter-latin-500-normal.woff2', 34)
-hex_f = pil_font('inter-latin-400-normal.woff2', 22)
-d.text((pad, 60), 'OLife — label colourways', font=title_f, fill='#2E2F1E')
-for i, (name, pal, p) in enumerate(pngs):
-    im = Image.open(p).convert('RGBA')
-    im.thumbnail((cell_w, cell_h - 80), Image.LANCZOS)
-    x = pad + i * (cell_w + pad) + (cell_w - im.width) // 2
-    y = 190
-    sheet.paste(im, (x, y), im)
-    ty = y + im.height + 40
-    cx = pad + i * (cell_w + pad)
-    d.text((cx, ty), f'{i + 1:02d}  {name}', font=name_f, fill='#2E2F1E')
-    for k, role in enumerate(('paper', 'ink', 'gold')):
-        sx = cx + k * 230
-        d.rounded_rectangle((sx, ty + 62, sx + 40, ty + 102), 8, fill=pal[role], outline='#00000022')
-        d.text((sx + 52, ty + 70), f'{role.capitalize()} {pal[role]}', font=hex_f, fill='#5A5A4A')
-sheet.save(os.path.join(OUT, 'olife-colorways.png'))
-print('wrote olife-colorways.png', sheet.size)
+def sheet(pngs, title, out_name, per_row=5):
+    cell_w, cell_h, pad, cap = 820, 1220, 70, 170
+    rows = (len(pngs) + per_row - 1) // per_row
+    cols = min(per_row, len(pngs))
+    img = Image.new('RGB', (pad + cols * (cell_w + pad), 190 + rows * (cell_h + cap)), '#E9E5DD')
+    d = ImageDraw.Draw(img)
+    title_f = pil_font('cormorant-garamond-latin-600-italic.woff2', 76)
+    name_f = pil_font('inter-latin-500-normal.woff2', 34)
+    hex_f = pil_font('inter-latin-400-normal.woff2', 22)
+    d.text((pad, 60), title, font=title_f, fill='#2E2F1E')
+    for i, (name, pal, p) in enumerate(pngs):
+        r, c = divmod(i, per_row)
+        n_in_row = min(per_row, len(pngs) - r * per_row)
+        off = (cols - n_in_row) * (cell_w + pad) // 2          # centre a short last row
+        cx = pad + off + c * (cell_w + pad)
+        y = 190 + r * (cell_h + cap)
+        im = Image.open(p).convert('RGBA')
+        im.thumbnail((cell_w, cell_h - 40), Image.LANCZOS)
+        img.paste(im, (cx + (cell_w - im.width) // 2, y), im)
+        ty = y + im.height + 30
+        d.text((cx, ty), f'{i + 1:02d}  {name}', font=name_f, fill='#2E2F1E')
+        for k, role in enumerate(('paper', 'ink', 'gold')):
+            sx = cx + k * 230
+            d.rounded_rectangle((sx, ty + 62, sx + 40, ty + 102), 8, fill=pal[role], outline='#00000022')
+            d.text((sx + 52, ty + 70), f'{role.capitalize()} {pal[role]}', font=hex_f, fill='#5A5A4A')
+    img.save(os.path.join(OUT, out_name))
+    print('wrote', out_name, img.size)
+
+sheet(render_set(COLORWAYS), 'OLife — label colourways', 'olife-colorways.png')
+sheet(render_set(SOFT), 'OLife — soft colourways', 'olife-colorways-soft.png', per_row=4)
