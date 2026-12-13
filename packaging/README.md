@@ -5,6 +5,7 @@
 | `olife-label.svg` / `olife-label.png` | Presentation render: olive board, die-cut label, paper grain, soft shadow |
 | `olife-label-print.svg` | Flat print artwork: background, substrate, artwork, and a separate magenta `DIELINE` layer |
 | `olife-logo.svg` / `olife-logo.png` | The OLife wordmark on its own |
+| `olife-bottle.svg` / `olife-bottle.png` | Product shot: the label wrapped onto a 1 L dark-green glass bottle |
 
 All type is converted to outlines, so the SVGs render the same without any fonts installed.
 
@@ -28,4 +29,5 @@ pip install numpy scipy shapely fonttools brotli uharfbuzz   # opencv-python-hea
 python3 tools/trace_reference.py   # optional: re-trace silhouette + contour lines from reference/reference.png
 python3 tools/build.py             # writes the three SVGs
 node tools/render.js olife-label.svg olife-label.png 2      # needs playwright
+python3 tools/bottle.py           # bottle mockup (also needs opencv-python-headless)
 ```
