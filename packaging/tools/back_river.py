@@ -47,22 +47,22 @@ cr, soften, path_of, lines_d = BL.cr, BL.soften, BL.path_of, BL.lines_d
 # Product facts are the client's own (reference/olife-back-facts.png): early harvest, North Sinai, harvest season 2026,
 # acidity not more than 0.6%, produced and packed by OLife, production date November 2026, best within 18 months,
 # US-style nutrition facts per 1 tbsp (14 g). Only the two story lines are draft marketing copy.
-EN_STORY = ("Early-harvest olives from the blessed land of North Sinai, made into an extra virgin olive oil "
-            "with a fresh, fruity character.")
-AR_STORY = "زيتون حصاد مبكر من أرض شمال سيناء المباركة، زيت زيتون بكر ممتاز بنكهة طازجة غنية"
+EN_STORY = ("From the blessed land of North Sinai: early-harvest olives, pressed into a fresh, fruity "
+            "extra virgin olive oil.")
+AR_STORY = "من أرض شمال سيناء المباركة، زيت زيتون بكر ممتاز من حصاد مبكر بنكهة طازجة غنية"
 AR_NAME = ('زيت زيتون', 'بكر ممتاز')
 SUBHEAD = ['Early Harvest', 'North Sinai', 'Egypt']
 NET_EN, NET_AR = '1 L', '١ لتر'                     # the client's facts sheet says 500 ml; the bottle here is 1 L
 R_POOL = 84
 DETAILS = [
     ('INGREDIENTS', 'المكونات', '100% extra virgin olive oil.', '١٠٠٪ زيت زيتون بكر ممتاز', False),
-    ('ACIDITY', 'الحموضة', 'Not more than 0.6%.', 'لا تزيد عن ٠٫٦٪', False),
+    ('ACIDITY', 'الحموضة', 'Not more than 0.6%, as oleic acid.', 'لا تزيد عن ٠٫٦٪ محسوبة كحمض الأوليك', False),
     ('STORAGE', 'طريقة الحفظ', 'Store in a cool, dry place away from light and direct sunlight. Close tightly after use.',
      'يحفظ في مكان بارد وجاف بعيداً عن الضوء وأشعة الشمس المباشرة، يُغلق جيداً بعد الاستعمال', False),
-    ('ORIGIN', 'بلد المنشأ', 'Product of Egypt. Produced and packed by OLife.', 'مصر  إنتاج وتعبئة أو لايف', False),
+    ('ORIGIN', 'بلد المنشأ', 'Product of Egypt. Produced and packed by OLife.', 'مصر، إنتاج وتعبئة أو لايف', False),
 ]
-MICRO_EN = 'EARLY HARVEST · NORTH SINAI · EGYPT · HARVEST SEASON 2026'
-MICRO_AR = 'حصاد مبكر ‐ شمال سيناء   موسم الحصاد ٢٠٢٦'
+MICRO_EN = 'EARLY HARVEST · NORTH SINAI, EGYPT · SEASON 2026'
+MICRO_AR = 'حصاد مبكر ‐ شمال سيناء   موسم ٢٠٢٦'
 # US Nutrition Facts, per serving (client's values): (name, amount, %DV, indent, bold name)
 NUTRITION = [('Total Fat', '14g', '18%', 0, True),
              ('Saturated Fat', '2g', '10%', 1, False),
@@ -386,7 +386,7 @@ def facts_row(art, x0, x1, y):
     y += 16
     mid = (x0 + x1) / 2
     for a, (en_h, ar_h, en_v, ar_v) in ((x0, ('NET VOLUME', 'صافي الحجم', NET_EN, NET_AR)),
-                                       (mid + 8, ('HARVEST', 'موسم الحصاد', '2026', '٢٠٢٦'))):
+                                       (mid + 8, ('HARVEST SEASON', 'موسم الحصاد', '2026', '٢٠٢٦'))):
         b = a + (mid - 8 - x0)
         art.text(inter_m, en_h, a, y, 11, 'gold', tracking=.2)
         art.text(ar_m, ar_h, b, y + 18, 13.5, 'gold', anchor='end')
@@ -396,7 +396,7 @@ def facts_row(art, x0, x1, y):
 
 def dates(art, x0, x1, y):
     """Production date and shelf life in a ruled box (date as on the client's label; inkjet it per batch if preferred)."""
-    h = 100
+    h = 106
     art.el.append(f'<rect x="{f(x0)}" y="{f(y)}" width="{f(x1 - x0)}" height="{h}" rx="5" fill="none" '
                   f'stroke="{INK}" stroke-width="1.1"/>')
     a, b = x0 + 12, x1 - 12
@@ -405,10 +405,10 @@ def dates(art, x0, x1, y):
     art.text(inter_b, 'NOV 2026', a, y + 44, 14, tracking=.08)
     art.text(ar_m, 'نوفمبر ٢٠٢٦', b, y + 45, 16, anchor='end')
     art.el.append(f'<path d="M{f(a)},{f(y + 56)}H{f(b)}" stroke="{INK}" stroke-width=".7" stroke-dasharray="3 3"/>')
-    art.text(inter_r, 'Best within 18 months', a, y + 74, 12.5)
-    art.text(inter_r, 'of production.', a, y + 90, 12.5)
-    art.text(ar_r, 'يُستهلك خلال ١٨ شهراً', b, y + 75, 14.5, anchor='end')
-    art.text(ar_r, 'من الإنتاج', b, y + 92, 14.5, anchor='end')
+    art.text(inter_r, 'Consume within', a, y + 74, 12)
+    art.text(inter_r, '18 months of production.', a, y + 92, 12)
+    art.text(ar_r, 'يُستهلك خلال', b, y + 73, 14.5, anchor='end')
+    art.text(ar_r, '١٨ شهراً من الإنتاج', b, y + 97, 14.5, anchor='end')
     return y + h
 
 QR_BOXES = []
@@ -443,8 +443,8 @@ def recycle(art, x, y):
         h1, h2 = q - u * 4.5 + n * 3, q - u * 4.5 - n * 3
         art.el.append(f'<path d="M{f(q[0])},{f(q[1])}L{f(h1[0])},{f(h1[1])}L{f(h2[0])},{f(h2[1])}Z" fill="{INK}"/>')
     art.text(inter_m, 'GLASS · GL 71', x + 2 * r + 12, y + 16, 11.5, tracking=.18)
-    art.text(inter_m, 'RECYCLE', x + 2 * r + 12, y + 33, 11.5, tracking=.18)
-    art.text(ar_m, 'أعد التدوير', x + 2 * r + 12 + inter_m.advance('RECYCLE', 11.5, tracking=.18) + 10, y + 34, 14)
+    art.text(inter_m, 'RECYCLABLE', x + 2 * r + 12, y + 33, 11.5, tracking=.18)
+    art.text(ar_m, 'قابل لإعادة التدوير', x + 2 * r + 12, y + 53, 14)
 
 def barcode(art, x, y, bw=300, bh=210):
     art.el.append(f'<rect x="{f(x)}" y="{f(y)}" width="{bw}" height="{bh}" rx="5" fill="#FFFFFF"/>')

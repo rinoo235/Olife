@@ -95,3 +95,22 @@ python3 tools/olive_sheet.py
 for c in '#8E9F4E' '#A9B56C' '#C2C98E'; do python3 tools/back_river.py eucalyptus a --tree --olives "$c"; done
 python3 tools/olive_sheet.py green '#8E9F4E:Olive green' '#A9B56C:Sage olive' '#C2C98E:Pale pistachio'
 ```
+
+## Chosen: A · The River, with the tree and olive-green olives
+`olife-back-final-eucalyptus.png` (from `river-a-eucalyptus-tree-olives-8e9f4e.svg`) is the chosen back label: design A, with the OLife tree in the pool and its olives in olive green #8E9F4E.
+
+Wording pass:
+- **Story:** EN "From the blessed land of North Sinai: early-harvest olives, pressed into a fresh, fruity extra virgin olive oil." / AR "من أرض شمال سيناء المباركة، زيت زيتون بكر ممتاز من حصاد مبكر بنكهة طازجة غنية".
+- **Acidity:** "Not more than 0.6%, as oleic acid." / "لا تزيد عن ٠٫٦٪ محسوبة كحمض الأوليك". Free acidity is measured as oleic acid.
+- **Origin:** "مصر، إنتاج وتعبئة أو لايف". Net volume / harvest season, and "Consume within 18 months of production." / "يُستهلك خلال ١٨ شهراً من الإنتاج".
+- **Recycling:** "GLASS · GL 71 · RECYCLABLE / قابل لإعادة التدوير".
+- **Micro-text:** "EARLY HARVEST · NORTH SINAI, EGYPT · SEASON 2026", so "harvest" is not repeated.
+
+Still open:
+- 1 L or 500 ml.
+- The QR link.
+- The packer's address, which food-labelling rules normally require next to "Produced and packed by OLife".
+
+```bash
+python3 tools/back_river.py eucalyptus a --tree --olives '#8E9F4E'
+```
