@@ -61,13 +61,13 @@ DETAILS = [
     ('ORIGIN', 'بلد المنشأ', 'Land of Sinai, Egypt. Harvested and packed by OLife.', 'أرض سيناء، مصر، حصاد وتعبئة أو لايف', False),
 ]
 # Quality analysis: (EN name, AR name, EN value, AR value, confirmed). Acidity and peroxide from Agri-Lab certificate
-# A 7590/2026 (reference/agri-lab-coa-a7590-2026.jpg: acid value 0.76 g/100g, peroxide 3.35 meq O2/kg). Polyphenols were
-# not tested yet:
+# A 7590/2026 (reference/agri-lab-coa-a7590-2026.jpg: acid value 0.76 g/100g, peroxide 3.35 meq O2/kg). Polyphenols 420 mg/kg
+# as given by the client (not on that certificate). Unconfirmed figures would show
 # until then they show '??' on a highlight so they cannot be mistaken for real figures.
 QUALITY = [
     ('Acidity (as oleic acid)', 'الحموضة كحمض الأوليك', ('< 0.8%',), 'أقل من ٠٫٨٪', True),
     ('Peroxide value', 'رقم البيروكسيد', ('3.35', ' meq O', '2', '/kg'), '٣٫٣٥ ملي مكافئ لكل كجم', True),
-    ('Polyphenols', 'البوليفينولات', ('??', ' mg/kg'), '؟؟ ملجم لكل كجم', False),
+    ('Polyphenols', 'البوليفينولات', ('420', ' mg/kg'), '٤٢٠ ملجم لكل كجم', True),   # client's figure
 ]
 MICRO_EN = 'EARLY HARVEST · SINAI, EGYPT · SEASON 2026'
 MICRO_AR = 'حصاد مبكر ‐ سيناء   موسم ٢٠٢٦'
