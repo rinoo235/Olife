@@ -75,7 +75,7 @@ python3 tools/back_river.py eucalyptus        # all four + sheet; add a b c d to
 ## Variant: A with the OLife tree
 `olife-back-a-tree-vs-drop-eucalyptus.png` shows two versions of design A side by side: the foil oil drop, and the olive tree from the client's earlier label. In the tree version, the tree sits on its own round piece in the pool: paper ground, a foil ring, and the tree in ink.
 
-The tree is the OLife brand tree drawn as clean vector art by `tools/draw_tree.py` (it replaces the earlier trace of a small photo, `tools/trace_tree.py`). It is print-ready at any size.
+The tree is the client's own tree from their logo artwork (`reference/olife-logo-options.pdf`), taken out as vector by `tools/extract_tree.py` and painted in the sticker's colours by `tools/tree_art.py`.
 
 ```bash
 python3 tools/back_river.py eucalyptus a --tree   # writes river-a-eucalyptus-tree.svg/png
@@ -83,7 +83,7 @@ python3 tools/back_river.py eucalyptus a --tree   # writes river-a-eucalyptus-tr
 
 ### Golden olives on the tree
 `olife-back-a-tree-golden-olives-eucalyptus.png` shows design A with the tree's olives in three golds: Champagne #D8BC7E, Antique #B48A3C and Rose #C9967A. Each one appears as the full label plus a close-up of the pool.
-- The olive positions follow the olives in the client's original tree, set in `OLIVES` in `tools/draw_tree.py`.
+- The olive positions follow the olives in the client's original tree, taken from the client's artwork.
 - They are drawn about twice the size they are in the photo, so they still read at 9 mm.
 ```bash
 for c in '#D8BC7E' '#B48A3C' '#C9967A'; do python3 tools/back_river.py eucalyptus a --tree --olives "$c"; done

@@ -1,6 +1,6 @@
-"""Export the OLife tree (tools/tree.json, drawn by draw_tree.py) as standalone brand files in packaging/brand/.
+"""Export the OLife tree (tools/tree.json, from the client's logo artwork via extract_tree.py) as standalone brand files in packaging/brand/.
 
-  python3 tools/draw_tree.py && python3 tools/brand_tree.py
+  python3 tools/extract_tree.py && python3 tools/brand_tree.py
 
 Writes olife-tree-<variant>.svg (vector, transparent) and .png (2000 px high, transparent) for each colour variant,
 and olife-tree-sheet.png showing them on light and dark grounds.
@@ -8,36 +8,40 @@ and olife-tree-sheet.png showing them on light and dark grounds.
 import os, json, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'brand')
-os.makedirs(OUT, exist_ok=True)
-T = json.load(open(os.path.join(HERE, 'tree.json')))
-INK, CREAM, GOLD, OLIVE = '#1F3B2E', '#EFE5CF', '#9E844A', '#8E9F4E'
-VARIANTS = [  # name, tree colour, olive fill (None: olives cut out in the tree colour's silhouette)
-    ('ink-olives', INK, OLIVE), ('ink', INK, INK), ('cream-olives', CREAM, OLIVE),
-    ('cream', CREAM, CREAM), ('gold', GOLD, GOLD), ('black', '#000000', '#000000'),
+import sys
+sys.path.insert(0, HERE)
+import tree_art
+INK, CREAM, GOLD, OLIVE, PAPER, DARKBG = '#1F3B2E', '#EFE5CF', '#9E844A', '#8E9F4E', '#C4D2C6', '#3D4127'
+GOLD_LT = '#CDAE6A'                                    # the Olive Grove gold, for dark grounds
+VARIANTS = [  # name, palette, ground colour the carved lines show (transparent files: the card colour they go on)
+    ('sticker', dict(dark=INK, leaf=GOLD, olive=OLIVE, hl=PAPER, carve=PAPER, ground=GOLD), PAPER),
+    ('sticker-cream', dict(dark=INK, leaf=GOLD, olive=OLIVE, hl=CREAM, carve=CREAM, ground=GOLD), '#F4EFE3'),
+    ('sticker-dark', dict(dark=CREAM, leaf=GOLD_LT, olive=OLIVE, hl=DARKBG, carve=DARKBG, ground=GOLD_LT), DARKBG),
+    ('green-leaves', dict(dark=INK, leaf=OLIVE, olive=GOLD, hl=PAPER, carve=PAPER, ground=GOLD), PAPER),
+    ('ink', dict(dark=INK, leaf=INK, olive=INK, hl=PAPER, carve=PAPER, ground=INK), PAPER),
+    ('gold', dict(dark=GOLD, leaf=GOLD, olive=GOLD, hl='#F4EFE3', carve='#F4EFE3', ground=GOLD), '#F4EFE3'),
 ]
-w, h, r = T['w'], T['h'], T['olive_r'] * 1.9
+w, h = tree_art.W, tree_art.H
 
 
-def svg(tree, olive, bg=None):
-    ol = ''.join(f'<ellipse cx="{x}" cy="{y}" rx="{r * .8:.1f}" ry="{r:.1f}" transform="rotate({a} {x} {y})" '
-                 f'fill="{olive}" stroke="{tree}" stroke-width="5"/>' for x, y, a in T['olives'])
+def svg(pal, bg=None):
     pad = 40
     back = f'<rect x="{-pad}" y="{-pad}" width="{w + 2 * pad:.0f}" height="{h + 2 * pad}" fill="{bg}"/>' if bg else ''
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-pad} {-pad} {w + 2 * pad:.0f} {h + 2 * pad}" '
-            f'width="{w + 2 * pad:.0f}" height="{h + 2 * pad}"><title>OLife tree</title>{back}'
-            f'<path d="{T["d"]}" fill="{tree}" fill-rule="evenodd"/>{ol}</svg>')
+            f'width="{w + 2 * pad:.0f}" height="{h + 2 * pad}"><title>OLife tree</title>{back}{tree_art.svg(pal)}</svg>')
+
+
 
 
 env = dict(os.environ, NODE_PATH=subprocess.run(['npm', 'root', '-g'], capture_output=True, text=True).stdout.strip())
-for name, tree, olive in VARIANTS:
+for name, pal, _ in VARIANTS:
     p = os.path.join(OUT, f'olife-tree-{name}.svg')
-    open(p, 'w').write(svg(tree, olive))
+    open(p, 'w').write(svg(pal))
     subprocess.run(['node', os.path.join(HERE, 'render.js'), p, p[:-4] + '.png', '1.86', 'transparent'], check=True, env=env)
     print('wrote', os.path.basename(p))
 
 from PIL import Image, ImageDraw, ImageFont
-tiles = [('ink-olives', '#C4D2C6'), ('ink', '#F4EFE3'), ('gold', '#F4EFE3'),
-         ('cream-olives', '#3D4127'), ('cream', INK), ('black', '#FFFFFF')]
+tiles = [(n, bg) for n, _, bg in VARIANTS]
 S = 520
 sheet = Image.new('RGB', (S * 3 + 80, S * 2 + 120), (27, 38, 32))
 font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 26)

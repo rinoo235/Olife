@@ -235,28 +235,13 @@ def bank_curve(dist, level, region, avoid):
     p = np.stack([gaussian_filter(p[:, 0], 5, mode='nearest'), gaussian_filter(p[:, 1], 5, mode='nearest')], 1)
     return p if p[0, 0] < p[-1, 0] else p[::-1]
 
-import json
-TREE = json.load(open(os.path.join(HERE, 'tree.json')))
+import tree_art
 MEDAL = 'tree' if '--tree' in sys.argv else 'drop'
 if '--tree' in sys.argv:
     sys.argv.remove('--tree')
-OLIVE_GOLD = None                                   # --olives '#hex' paints the tree's olives in that gold
+OLIVE_GOLD = None                                   # --olives '#hex' paints the tree's olives in that colour
 if '--olives' in sys.argv:
     i = sys.argv.index('--olives'); OLIVE_GOLD = sys.argv[i + 1]; del sys.argv[i:i + 2]
-
-def gold_olives(hexc):
-    """The tree's olives as small foil ellipses (tree units): a gradient from a lit to a shaded tone of hexc."""
-    gid = 'og' + hexc.strip('#')
-    hi, lo = CW.mix(hexc, '#FFFFFF', .45), CW.mix(hexc, '#000000', .32)
-    g = [f'<defs><radialGradient id="{gid}" cx=".36" cy=".32" r=".78"><stop offset="0" stop-color="{hi}"/>'
-         f'<stop offset=".55" stop-color="{hexc}"/><stop offset="1" stop-color="{lo}"/></radialGradient></defs>']
-    r = TREE['olive_r'] * 1.9                      # drawn larger than in the photo so they read at 9 mm
-    for x, y, a in TREE['olives']:
-        g.append(f'<g transform="rotate({a} {x} {y})"><ellipse cx="{x}" cy="{y}" rx="{r * .8:.1f}" ry="{r:.1f}" '
-                 f'fill="url(#{gid})" stroke="{INK}" stroke-width="5"/>'
-                 f'<path d="M{x - r * .35:.1f},{y - r * .45:.1f}q{r * .25:.1f},{-r * .3:.1f} {r * .55:.1f},{-r * .1:.1f}" '
-                 f'fill="none" stroke="{CW.mix(hexc, "#FFFFFF", .7)}" stroke-width="6" stroke-linecap="round" opacity=".9"/></g>')
-    return ''.join(g)
 
 def tree_medallion(art, c, R):
     """Floating disc (its own piece): paper ground, a foil ring, and the OLife olive tree in ink."""
@@ -264,10 +249,9 @@ def tree_medallion(art, c, R):
     disc = Point(c).buffer(R, 128)
     art.el.append(f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{R}" fill="{PAPER}"/>')
     art.el.append(f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{R - 6}" fill="none" stroke="url(#goldFoil)" stroke-width="2.4"/>')
-    th = R * 1.36; s = th / TREE['h']
-    art.el.append(f'<g transform="translate({f(cx - TREE["w"] * s / 2)},{f(cy - th / 2 - 2)}) scale({s:.5f})">'
-                  f'<path d="{TREE["d"]}" fill="{INK}" fill-rule="evenodd"/>'
-                  f'{gold_olives(OLIVE_GOLD) if OLIVE_GOLD else ""}</g>')
+    th = R * 1.4
+    art.el.append(tree_art.svg(dict(dark=INK, leaf=GOLD, olive=OLIVE_GOLD or tree_art.OLIVE, hl=PAPER, carve=PAPER,
+                                    ground=GOLD), cx - tree_art.W * th / tree_art.H / 2, cy - th / 2 - 2, th, 'medal-tree'))
     return disc
 
 def medallion(art, c, r, h):

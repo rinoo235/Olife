@@ -62,7 +62,7 @@ OLIVE_MID = '#8F8644'
 C = dict(
     paper=col('Paper', pal['paper']),
     ink=col('Ink (logo, type, leaves)', pal['ink']),
-    gold=col('Gold (contours, Arabic tashkeel and diamond, drop)', pal['gold']),
+    gold=col('Gold (contours, Arabic tashkeel and diamond, drop, tree leaves)', pal['gold']),
     vein=col('Leaf vein', over(pal['vein'], pal['leaf'], .55)),
     olive=col('Olive fruit', OLIVE_MID),
     tree_olive=col('Tree olives', B.TREE_OLIVE),
@@ -218,10 +218,9 @@ c.restoreState()
 for d, dy, color in [(B.TYPE_BLOCK, DY_BLOCK, C['ink']), (B.TYPE_FOOT, DY_FOOT, C['ink']),
                      ]:
     c.saveState(); c.translate(0, dy); fill(d, color); c.restoreState()
-c.saveState(); c.translate(0, DY_STAR)                    # 4b. the olive tree, ink with olive-green fruit
-fill(B.TREE_D, C['ink'], nonzero=False)
-fill(B.TREE_OLIVES_D, C['tree_olive'])
-stroke(B.TREE_OLIVES_D, C['ink'], B.TREE_OLIVE_W)
+c.saveState(); c.translate(0, DY_STAR)                    # 4b. the OLife tree in the sticker's colours
+B.tree_art.pdf(c, rl_path, dict(dark=C['ink'], leaf=C['gold'], olive=C['tree_olive'], hl=C['paper'],
+                                carve=C['paper'], ground=C['gold']), B.TREE_X, B.TREE_TOP, B.TREE_H)
 c.restoreState()
 fill(ARABIC_INK, C['ink'])
 fill(ARABIC_GOLD, C['gold'])
