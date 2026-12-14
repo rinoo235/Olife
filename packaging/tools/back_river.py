@@ -56,10 +56,16 @@ SUBHEAD = ['Early Harvest', 'Sinai', 'Egypt']
 NET_EN, NET_AR = '1 L', '١ لتر'                     # the client's facts sheet says 500 ml; the bottle here is 1 L
 R_POOL = 84
 DETAILS = [
-    ('ACIDITY', 'الحموضة', 'Less than 0.8%, as oleic acid.', 'أقل من ٠٫٨٪ محسوبة كحمض الأوليك', False),
     ('STORAGE', 'طريقة الحفظ', 'Store in a cool, dry place away from light and direct sunlight. Close tightly after use.',
      'يحفظ في مكان بارد وجاف بعيداً عن الضوء وأشعة الشمس المباشرة، يُغلق جيداً بعد الاستعمال', False),
     ('ORIGIN', 'بلد المنشأ', 'Land of Sinai, Egypt. Harvested and packed by OLife.', 'أرض سيناء، مصر، حصاد وتعبئة أو لايف', False),
+]
+# Quality analysis: (EN name, AR name, EN value, AR value, confirmed). Peroxide and polyphenols wait for the lab report:
+# until then they show '??' on a highlight so they cannot be mistaken for real figures.
+QUALITY = [
+    ('Acidity (as oleic acid)', 'الحموضة كحمض الأوليك', ('< 0.8%',), 'أقل من ٠٫٨٪', True),
+    ('Peroxide value', 'رقم البيروكسيد', ('??', ' meq O', '2', '/kg'), '؟؟ ملي مكافئ لكل كجم', False),
+    ('Polyphenols', 'البوليفينولات', ('??', ' mg/kg'), '؟؟ ملجم لكل كجم', False),
 ]
 MICRO_EN = 'EARLY HARVEST · SINAI, EGYPT · SEASON 2026'
 MICRO_AR = 'حصاد مبكر ‐ سيناء   موسم ٢٠٢٦'
@@ -378,15 +384,42 @@ def details(art, x0, x1, y, items):
         fl.gap(18).wrap(inter_r, en, 13.5, 'left', 17, asc=12, desc=4)
         fl.gap(1).wrap(ar_r, ar, 15, 'right', 20, asc=14, desc=8)
         art.ink += fl.ink
-        y = fl.y - 10 + 12
+        y = fl.y - 4
     return y
+
+def quality(art, x0, x1, y):
+    """Quality analysis: acidity, peroxide value and polyphenols, one ruled row each, English left, Arabic right."""
+    y += 15
+    art.text(inter_m, 'QUALITY ANALYSIS', x0, y, 11.5, 'gold', tracking=.26)
+    art.text(ar_m, 'تحليل الجودة', x1, y + 1, 15, 'gold', anchor='end')
+    y += 10
+    for i, (en_h, ar_h, en_v, ar_v, ok) in enumerate(QUALITY):
+        if i:
+            art.el.append(f'<path d="M{f(x0)},{f(y)}H{f(x1)}" stroke="{INK}" stroke-width=".7" stroke-dasharray="3 3"/>')
+        art.text(inter_r, en_h, x0, y + 16, 11.5)
+        art.text(ar_r, ar_h, x1, y + 16, 13.5, anchor='end')
+        vy = y + 35
+        if not ok:                                     # highlight the figures still to come from the lab
+            wv = inter_b.advance(en_v[0], 14) + 8
+            wa = ar_m.advance(ar_v.split(' ')[0], 15) + 8
+            for hx, hw in ((x0 - 4, wv), (x1 - wa + 4, wa)):
+                art.el.append(f'<rect x="{f(hx)}" y="{f(vy - 15)}" width="{f(hw)}" height="20" rx="3" fill="#F2DC6B" fill-opacity=".75"/>')
+        x = x0
+        for j, part in enumerate(en_v):
+            if part == '2':                             # O2: a lowered, smaller 2
+                x += art.text(inter_b, '2', x, vy + 3, 9.5)
+            else:
+                x += art.text(inter_b if j == 0 else inter_m, part, x, vy, 14 if j == 0 else 12.5) + (4 * (j == 0 and not ok))
+        art.text(ar_m, ar_v, x1, vy + 1, 15, anchor='end')
+        y += 44
+    return y + 4
 
 def slogan(art, x0, x1, y):
     """The brand slogan in Arabic only, as on the front sticker: calligraphy 3a (Reem Kufi, ink letters, gold
     tashkeel and diamond), right-aligned at the top of the column."""
     size = min(34, 34 * (x1 - x0) / B.slogan_width(34))
     w = B.slogan_width(size)
-    y += 36
+    y += 30
     line = np.stack([np.linspace(x1 - w, x1, 50), np.full(50, y)], 1)
     ink, gold = B.slogan_on_curve(line, size)
     art.ink.append(ink); art.gold.append(gold)
@@ -405,9 +438,9 @@ def facts_row(art, x0, x1, y):
         b = a + (mid - 8 - x0)
         art.text(inter_m, en_h, a, y, 11, 'gold', tracking=.2)
         art.text(ar_m, ar_h, b, y + 18, 13.5, 'gold', anchor='end')
-        art.text(serif_b, en_v, a, y + 50, 34, features={'lnum': True})
-        art.text(ar_m, ar_v, b, y + 49, 19, anchor='end')
-    return y + 60
+        art.text(serif_b, en_v, a, y + 46, 31, features={'lnum': True})
+        art.text(ar_m, ar_v, b, y + 45, 18, anchor='end')
+    return y + 54
 
 def dates(art, x0, x1, y):
     """Production date and shelf life in a ruled box (date as on the client's label; inkjet it per batch if preferred)."""
@@ -495,6 +528,7 @@ def press(art, excl, nut_side, floor=0, split=330, gap=24):
     yd = col_top(excl, d0, d1, floor) + 2
     yn = nutrition(art, n0, n1, yn)
     yd = slogan(art, d0, d1, yd)
+    yd = quality(art, d0, d1, yd)
     yd = details(art, d0, d1, yd, DETAILS)
     yd = facts_row(art, d0, d1, yd)
     yd = dates(art, d0, d1, yd + 12)

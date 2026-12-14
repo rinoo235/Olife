@@ -119,3 +119,4 @@ python3 tools/back_river.py eucalyptus a --tree --olives '#8E9F4E'
 ```
 
 - With the longer Arabic story, option C (The Wadi) no longer fits its story piece; A, the chosen design, fits.
+- **Quality analysis** (replaces the acidity entry): acidity < 0.8% (as oleic acid), peroxide value (meq O₂/kg) and polyphenols (mg/kg). The peroxide and polyphenol figures show "??" on a yellow highlight until the client sends the lab results; set them in `QUALITY` in `tools/back_river.py` and mark the row `True` to drop the highlight.
