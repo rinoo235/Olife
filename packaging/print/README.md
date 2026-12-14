@@ -33,6 +33,19 @@ Maximum total ink is 270%.
 
 `olife-sticker-eucalyptus-on-bottle.png` shows the sticker at true size on the client's bottle.
 
+## `olife-sticker-olive-grove-cmyk.pdf`
+Same size and specs as Eucalyptus: 75 × 170 mm, 2 mm bleed, FOGRA39, CutContour. Proof: `…-olive-grove-proof.png`. On the bottle: `…-olive-grove-on-bottle.png`.
+
+| Element | Design colour | CMYK |
+| --- | --- | --- |
+| Background | `#3D4127` | C56 M38 Y88 K75 |
+| Logo, type, leaves (cream) | `#EFE5CF` | C7 M9 Y22 K0 |
+| Gold: contours, Arabic, star, drop | `#CDAE6A` | C15 M26 Y64 K12 |
+| Leaf vein | `#BAB495` | C26 M20 Y42 K11 |
+| Olive fruit | `#8F8644` | C31 M25 Y78 K35 |
+
+Maximum total ink is 257%. The cream type is reversed out of a 4-colour dark background, and the smallest lines are about 5.5 pt, so ask for a tight-registration proof. If the printer allows it, a white or cream spot colour for the type removes that risk.
+
 ## Rebuild / other colourways
 ```bash
 python3 tools/print_pdf.py eucalyptus              # any slug from tools/colorways.py
