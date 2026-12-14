@@ -72,6 +72,12 @@ SOFT2 = [
     ('matcha',         'Matcha',         palette('#CBD4A4', '#2F3D14', '#9C803A')),
 ]
 
+# made on request for the comparison: a warm grey with a green undertone
+EXTRA = [
+    ('stone-green',    'Stone Green',    palette('#CDD0C1', '#2C3624', '#A2864A')),
+]
+ALL = {slug: (slug, name, pal) for slug, name, pal in COLORWAYS + SOFT + SOFT2 + EXTRA}
+
 # ---------------------------------------------------------------- label artwork, die-cut, no board
 svg0 = open(os.path.join(ROOT, 'olife-label.svg')).read()
 svg0 = re.sub(r'<rect width="\d+" height="\d+" fill="(url\(#boardGrad\)|#000)"[^>]*/>\n', '', svg0)
@@ -104,7 +110,7 @@ def pil_font(woff2, size):
     b = BytesIO(); f.save(b); b.seek(0)
     return ImageFont.truetype(b, size)
 
-def sheet(pngs, title, out_name, per_row=5):
+def sheet(pngs, title, out_name, per_row=5, out_dir=OUT):
     cell_w, cell_h, pad, cap = 820, 1220, 70, 170
     rows = (len(pngs) + per_row - 1) // per_row
     cols = min(per_row, len(pngs))
@@ -129,9 +135,11 @@ def sheet(pngs, title, out_name, per_row=5):
             sx = cx + k * 230
             d.rounded_rectangle((sx, ty + 62, sx + 40, ty + 102), 8, fill=pal[role], outline='#00000022')
             d.text((sx + 52, ty + 70), f'{role.capitalize()} {pal[role]}', font=hex_f, fill='#5A5A4A')
-    img.save(os.path.join(OUT, out_name))
+    img.save(os.path.join(out_dir, out_name))
     print('wrote', out_name, img.size)
 
-sheet(render_set(COLORWAYS), 'OLife — label colourways', 'olife-colorways.png')
-sheet(render_set(SOFT), 'OLife — soft colourways', 'olife-colorways-soft.png', per_row=4)
-sheet(render_set(SOFT2), 'OLife — soft colourways II', 'olife-colorways-soft-2.png', per_row=4)
+if __name__ == '__main__':
+    sheet(render_set(COLORWAYS), 'OLife — label colourways', 'olife-colorways.png')
+    sheet(render_set(SOFT), 'OLife — soft colourways', 'olife-colorways-soft.png', per_row=4)
+    sheet(render_set(SOFT2), 'OLife — soft colourways II', 'olife-colorways-soft-2.png', per_row=4)
+    render_set(EXTRA)

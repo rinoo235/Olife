@@ -8,3 +8,5 @@ Never draw or substitute a generic bottle.
 - Generate it with `python3 packaging/tools/build.py && python3 packaging/tools/bottle.py`. This writes `packaging/olife-bottle.png`.
 - `bottle.py` puts the die-cut label on the bottle's flat front face, matching the photo's perspective and its ~3° lean. It also removes the shop's green price sticker and matches the label to the room's warm lighting.
 - To move or resize the label on the bottle, change `TOP_Y` and `FILL` in `bottle.py`.
+- To put any colourway on the bottle, run `python3 packaging/tools/bottle.py packaging/colorways/<slug>.svg <out.png>`.
+- To compare several colourways flat and on the bottle, run `python3 packaging/tools/compare.py <slug> <slug> …`.

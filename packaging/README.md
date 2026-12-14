@@ -6,6 +6,7 @@
 | `olife-label-print.svg` | Flat print artwork: background, substrate, artwork, and a separate magenta `DIELINE` layer |
 | `olife-logo.svg` / `olife-logo.png` | The OLife wordmark on its own |
 | `colorways/` | Five alternative label colourways (SVG + PNG each) and `olife-colorways.png` comparison sheet |
+| `compare/` | Chosen colourways side by side, flat and on the bottle (`tools/compare.py <slugs…>`) |
 | `olife-bottle.png` | The label on the client's own 1 L square (Marasca) bottle, from `reference/bottle-marasca-1l.png` |
 
 All type is converted to outlines, so the SVGs render the same without any fonts installed.

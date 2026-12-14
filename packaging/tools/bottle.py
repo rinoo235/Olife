@@ -1,12 +1,13 @@
 """Product shot: the OLife label applied to the client's own 1 L square (Marasca) bottle.
 
-  python3 tools/build.py && python3 tools/bottle.py
-writes olife-bottle.png from reference/bottle-marasca-1l.png.
+  python3 tools/build.py && python3 tools/bottle.py [label.svg] [out.png]
+writes olife-bottle.png from reference/bottle-marasca-1l.png. Pass a colourway SVG
+(e.g. colorways/sage-mist.svg) and an output path to put another colourway on the bottle.
 
 Every bottle mockup uses this photo of the real bottle: square antique-green glass
 with a gold aluminium cap. Requires Node + Playwright (see render.js) and opencv-python-headless.
 """
-import os, re, subprocess, tempfile
+import os, re, subprocess, sys, tempfile
 import cv2, numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -23,7 +24,9 @@ def render(svg_path, png_path, scale, transparent=False):
     subprocess.run(args + (['1'] if transparent else []), check=True, env=env)
 
 # ---------------------------------------------------------------- 1. flat die-cut label, transparent
-svg = open(os.path.join(ROOT, 'olife-label.svg')).read()
+LABEL_SVG = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'olife-label.svg')
+OUT_PNG = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, 'olife-bottle.png')
+svg = open(LABEL_SVG).read()
 svg = re.sub(r'<rect width="\d+" height="\d+" fill="(url\(#boardGrad\)|#000)"[^>]*/>\n', '', svg)
 svg = svg.replace(' filter="url(#dieShadow)"', '')
 LX, LY, LW, LH = 150, 108, 796, 1128            # label bounding box (+ margin) in label units
@@ -91,7 +94,7 @@ u = (rel @ perp.astype(np.float32)) / (w_top * UP / 2)     # -1..1 across the fa
 v = (rel @ axis.astype(np.float32)) / (height * UP)        # 0..1 down the label
 light = 0.93 - 0.11 * np.clip(v, 0, 1) - 0.22 * np.clip(np.abs(u) - 0.55, 0, 1) ** 1.5
 light += 0.05 * np.exp(-((u + 0.62) / 0.18) ** 2)  # soft spill from the bright left-hand edge
-tint = np.array([0.80, 0.90, 0.99], np.float32)    # BGR: warm the cream to the room's light
+tint = np.array([0.88, 0.94, 0.99], np.float32)    # BGR: warm the paper slightly to the room's light
 rgb = rgb * tint * light[..., None]
 rgb = cv2.GaussianBlur(rgb, (0, 0), 0.7)           # photo softness
 rng = np.random.default_rng(7)
@@ -102,5 +105,5 @@ edge = cv2.GaussianBlur(alpha[..., 0], (0, 0), 1.6)
 shadow = np.clip(edge - alpha[..., 0], 0, 1)[..., None]
 out = base * (1 - 0.45 * shadow)
 out = out * (1 - alpha) + rgb * alpha
-cv2.imwrite(os.path.join(ROOT, 'olife-bottle.png'), np.clip(out, 0, 255).astype(np.uint8))
-print('wrote olife-bottle.png', W, 'x', H)
+cv2.imwrite(OUT_PNG, np.clip(out, 0, 255).astype(np.uint8))
+print('wrote', os.path.relpath(OUT_PNG, ROOT), W, 'x', H)
