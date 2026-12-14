@@ -37,13 +37,13 @@ All four share these elements:
 - **Story:** English and Arabic text, wrapped so each line ends a set distance from the cut.
 - **Channel:** a cut 3.4 to 4.2 mm wide, through which the glass shows. It opens into a pool about 17 mm across, holding a separate foil drop with "سيناء · SINAI" reversed out.
 - **Banks:** each bank has two blind-debossed contours, and the lower bank adds one foil line.
-- **Micro-text:** foil type follows the lower bank: SINAI PENINSULA · 29.5°N 33.8°E · COLD-PRESSED · HARVEST 2026. On C it is in Arabic.
+- **Micro-text:** foil type follows the lower bank: EARLY HARVEST · NORTH SINAI · EGYPT · HARVEST SEASON 2026. On C it is in Arabic.
 - **The press:**
-  - Bilingual nutrition table.
-  - Tasting, ingredients and acidity, and storage notes.
-  - Origin and packer.
-  - Dashed window for inkjet lot and best-before coding.
-  - Barcode area, 30 × 21 mm, which must stay white.
+  - US-style Nutrition Facts per 1 tbsp (14 g), with the client's values.
+  - Ingredients, acidity, storage and origin, in English and Arabic.
+  - Net volume and harvest season.
+  - Production date and shelf life in a ruled box.
+  - QR code area, 13 mm.
   - GL 71 green-glass recycling mark.
 
 | | Design | Idea |
@@ -56,7 +56,16 @@ All four share these elements:
 **Production notes:**
 - On A, C and D the channel cuts all the way through, so the label is two pieces plus the drop. They are applied together from one backing sheet.
 - The cut channel and pool show the bottle's green glass.
-- The harvest year in the micro-text, the tasting notes and the story are drafts. Confirm them, together with the nutrition values, before printing.
+- All product facts come from the client's own label (`reference/olife-back-facts.png`):
+  - Nutrition facts per 1 tbsp (14 g).
+  - Early harvest, North Sinai, harvest season 2026.
+  - Acidity not more than 0.6%.
+  - Produced and packed by OLife.
+  - Production date November 2026; best within 18 months.
+- Only the two story lines are draft copy.
+- **Net volume:** the client's facts sheet says 500 ml, but the bottle here is 1 L, so the label shows 1 L (`NET_EN`/`NET_AR` in `tools/back_river.py`). Confirm which is right.
+- **QR code:** the area is a placeholder until the client sends the link.
+- **Barcode:** the client's facts have no EAN barcode. Add one if the oil is sold through supermarkets.
 
 ```bash
 python3 tools/back_river.py eucalyptus        # all four + sheet; add a b c d to build only some

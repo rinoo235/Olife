@@ -38,7 +38,7 @@ import re
 class ArabicFont:
     """HarfBuzz shapes an RTL run without the bidi algorithm, so numbers would come out reversed:
     pre-reverse each run of digits (and their separators) so they read left to right."""
-    NUM = re.compile(r'[0-9٠-٩٫٬٪.,%]+')
+    NUM = re.compile(r'[0-9٠-٩٫٬.,]+')                # ٪ stays outside the run: it then sits left of the number, as Arabic sets it
     def __init__(self, font):
         self.font = font
     def _fix(self, text):

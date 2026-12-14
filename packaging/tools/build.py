@@ -290,7 +290,18 @@ def logo_group(stroke_halo=False):
 ink_type = []
 d, _ = inter_m.line('EXTRA VIRGIN', 399, 722.5, 30.5, tracking=0.016); ink_type.append(d)
 d, _ = inter_m.line('OLIVE OIL', 399, 758.5, 30.5, tracking=0.03); ink_type.append(d)
-d, _ = inter_r.line('ACIDITY < 0.8%', 397.5, 799.5, 20.5, tracking=0.035); ink_type.append(d)
+def le_line(font, before, after, x, y, size, tracking=0.0):
+    """Text with a '≤' between before and after (the fonts have no ≤ glyph): a '<' with a rule under it."""
+    d1, w1 = font.line(before, x, y, size, tracking=tracking)
+    lt_x = x + w1 + tracking * size
+    d2, w2 = font.line('<', lt_x, y - size * 0.1, size, tracking=tracking)
+    lsb = size * 0.09; wb = font.advance('<', size) - 2 * lsb
+    t = size * 0.075
+    y0 = y + size * 0.03
+    bar = f'M{f(lt_x + lsb)},{f(y0)}H{f(lt_x + lsb + wb)}V{f(y0 + t)}H{f(lt_x + lsb)}Z'
+    d3, _ = font.line(after, lt_x + w2 + tracking * size, y, size, tracking=tracking)
+    return d1 + d2 + bar + d3
+ink_type.append(le_line(inter_r, 'ACIDITY ', ' 0.6%', 397.5, 799.5, 20.5, tracking=0.035))   # client facts: not more than 0.6%
 FOOT = 'SINAI, EGYPT • 1L'
 foot_size = 18 * 189 / inter_r.advance(FOOT, 18, tracking=0.04)
 d, _ = inter_r.line(FOOT, 587.5, 1192, foot_size, tracking=0.04, anchor='middle'); ink_type.append(d)

@@ -43,28 +43,44 @@ inter_m, inter_r = B.inter_m, B.inter_r
 ar_m, ar_r = BL.ar_m, BL.ar_r
 cr, soften, path_of, lines_d = BL.cr, BL.soften, BL.path_of, BL.lines_d
 
-# ---------------------------------------------------------------- copy (drafts: client to confirm)
-EN_STORY = ("Grown in the sun-warmed soils of the Sinai Peninsula, our olives are picked and cold-pressed "
-            "within hours, keeping their fresh, fruity character and a gentle peppery finish.")
-AR_STORY = "من أرض سيناء المباركة، زيتون يقطف ويعصر على البارد خلال ساعات ليحتفظ بنكهته الطازجة ولمسته الفلفلية"
+# ---------------------------------------------------------------- copy
+# Product facts are the client's own (reference/olife-back-facts.png): early harvest, North Sinai, harvest season 2026,
+# acidity not more than 0.6%, produced and packed by OLife, production date November 2026, best within 18 months,
+# US-style nutrition facts per 1 tbsp (14 g). Only the two story lines are draft marketing copy.
+EN_STORY = ("Early-harvest olives from the blessed land of North Sinai, made into an extra virgin olive oil "
+            "with a fresh, fruity character.")
+AR_STORY = "زيتون حصاد مبكر من أرض شمال سيناء المباركة، زيت زيتون بكر ممتاز بنكهة طازجة غنية"
 AR_NAME = ('زيت زيتون', 'بكر ممتاز')
+SUBHEAD = ['Early Harvest', 'North Sinai', 'Egypt']
+NET_EN, NET_AR = '1 L', '١ لتر'                     # the client's facts sheet says 500 ml; the bottle here is 1 L
 R_POOL = 84
 DETAILS = [
-    ('TASTING', 'التذوق', 'Green herbs, almond, a peppery finish.', 'أعشاب خضراء ولوز ولمسة فلفلية', True),
-    ('INGREDIENTS', 'المكونات', '100% extra virgin olive oil. Acidity max. 0.8%.',
-     'زيت زيتون بكر ممتاز ١٠٠٪  حموضة ٠٫٨٪ كحد أقصى', False),
-    ('KEEP', 'الحفظ', 'Cool and dark, away from heat.', 'في مكان بارد ومظلم بعيدا عن الحرارة', False),
-    ('ORIGIN', 'المنشأ', 'Product of Egypt. [Packer name, address]', 'إنتاج مصر  اسم وعنوان المعبئ', False),
+    ('INGREDIENTS', 'المكونات', '100% extra virgin olive oil.', '١٠٠٪ زيت زيتون بكر ممتاز', False),
+    ('ACIDITY', 'الحموضة', 'Not more than 0.6%.', 'لا تزيد عن ٠٫٦٪', False),
+    ('STORAGE', 'طريقة الحفظ', 'Store in a cool, dry place away from light and direct sunlight. Close tightly after use.',
+     'يحفظ في مكان بارد وجاف بعيداً عن الضوء وأشعة الشمس المباشرة، يُغلق جيداً بعد الاستعمال', False),
+    ('ORIGIN', 'بلد المنشأ', 'Product of Egypt. Produced and packed by OLife.', 'مصر  إنتاج وتعبئة أو لايف', False),
 ]
-MICRO_EN = 'SINAI PENINSULA · 29.5°N 33.8°E · COLD-PRESSED · HARVEST 2026'
-MICRO_AR = 'شبه جزيرة سيناء   معصور على البارد   حصاد ٢٠٢٦'
-NUTRITION = [('Fat', '100 g', 'الدهون', 0, True),
-             ('saturates', '14 g', 'مشبعة', 1, False),
-             ('mono-unsaturates', '73 g', 'أحادية غير مشبعة', 1, False),
-             ('poly-unsaturates', '11 g', 'متعددة غير مشبعة', 1, False),
-             ('Carbohydrate', '0 g', 'الكربوهيدرات', 0, True),
-             ('Protein', '0 g', 'البروتين', 0, True),
-             ('Salt', '0 g', 'الملح', 0, True)]
+MICRO_EN = 'EARLY HARVEST · NORTH SINAI · EGYPT · HARVEST SEASON 2026'
+MICRO_AR = 'حصاد مبكر ‐ شمال سيناء   موسم الحصاد ٢٠٢٦'
+# US Nutrition Facts, per serving (client's values): (name, amount, %DV, indent, bold name)
+NUTRITION = [('Total Fat', '14g', '18%', 0, True),
+             ('Saturated Fat', '2g', '10%', 1, False),
+             ('Trans Fat', '0g', '', 1, False),
+             ('Polyunsaturated Fat', '1.4g', '', 1, False),
+             ('Monounsaturated Fat', '10.3g', '', 1, False),
+             ('Cholesterol', '0mg', '0%', 0, True),
+             ('Sodium', '0mg', '0%', 0, True),
+             ('Total Carbohydrate', '0g', '0%', 0, True),
+             ('Dietary Fiber', '0g', '0%', 1, False),
+             ('Total Sugars', '0g', '', 1, False),
+             ('Includes 0g Added Sugars', '', '0%', 2, False),
+             ('Protein', '0g', '', 0, True)]
+MICROS = [('Vitamin D 0mcg', '0%', 'Calcium 0mg', '0%'), ('Iron 0mg', '0%', 'Potassium 0mg', '0%')]
+FOOTNOTE = ('*The % Daily Value (DV) tells you how much a nutrient in a serving of food contributes to a daily diet. '
+            '2,000 calories a day is used for general nutrition advice, but calorie needs vary.')
+inter_b = B.Font('inter-latin-700-normal.woff2')
+inter_s = B.Font('inter-latin-600-normal.woff2')
 
 # ---------------------------------------------------------------- drawing state
 class Art:
@@ -281,7 +297,7 @@ def header(art, align, logo_top, logo_w, shape):
     size = min(22, 22 * (x1 - x0) / inter_m.advance(cap, 22, tracking=.34))
     art.text(inter_m, cap, ax + (size * .34 if align == 'right' else 0), y, size, tracking=.34, anchor=anc)
     y += 44
-    parts = ['Cold Pressed', 'Single Origin', 'Sinai, Egypt']
+    parts = SUBHEAD
     sz = 29
     ws = [serif_i.advance(p, sz) for p in parts]; gap = 26
     tot = sum(ws) + gap * 2
@@ -313,39 +329,44 @@ def story(art, region, y, align, arabic_first=False, k=1.0):
 
 # ---------------------------------------------------------------- the press
 def nutrition(art, x0, x1, y):
-    art.text(serif_b, 'Nutrition', x0, y + 30, 38)
-    art.text(ar_m, 'القيمة الغذائية', x1, y + 28, 22, anchor='end')
-    y += 50
-    art.text(inter_r, 'Typical values per 100 g', x0, y, 15)
-    art.text(ar_r, 'لكل ١٠٠ جم', x1, y, 17, anchor='end')
-    y += 9
-    bar = lambda yy, t: art.el.append(f'<rect x="{f(x0)}" y="{f(yy)}" width="{f(x1 - x0)}" height="{t}" fill="{INK}"/>')
-    bar(y, 7); y += 7
-    y += 36                                             # energy: the big line
-    w = art.text(serif_b, 'Energy', x0, y, 32)
-    art.text(ar_m, 'الطاقة', x0 + w + 12, y, 21)
-    kc = inter_r.advance(' kcal', 15)
-    art.text(inter_r, ' kcal', x1 - kc, y, 15)
-    art.text(serif_b, '900', x1 - kc, y, 40, anchor='end')
-    y += 20
-    art.text(inter_r, '3700 kJ', x1, y, 15, anchor='end')
-    y += 8; bar(y, 3.4); y += 3.4
-    for fs in (15.5, 15, 14.5, 14, 13.5):              # shrink a touch if the column is narrow
-        vw = inter_m.advance('100 g', fs) + 14
-        need = max(inter_r.advance(('of which ' if i == 1 else '') + e, fs) + 18 * ind + ar_r.advance(a, fs + 1.5)
-                   for i, (e, _, a, ind, _) in enumerate(NUTRITION)) + vw + 16
-        if need <= x1 - x0:
-            break
-    for i, (en, val, ar, ind, strong) in enumerate(NUTRITION):
-        y += 21
-        art.text(inter_m if strong else inter_r, ('of which ' if i == 1 else '') + en, x0 + 18 * ind, y, fs)
-        art.text(ar_m if strong else ar_r, ar, x1 - vw, y, fs + 1.5, anchor='end')
-        art.text(inter_m, val, x1, y, fs, anchor='end')
-        y += 7
-        if i < len(NUTRITION) - 1:
-            art.el.append(f'<rect x="{f(x0 + 18 * ind)}" y="{f(y)}" width="{f(x1 - x0 - 18 * ind)}" height=".9" fill="{INK}"/>')
-    bar(y, 7)
-    return y + 7
+    """US Nutrition Facts panel (client's values), on hairline rules, with the Arabic heading."""
+    bar = lambda yy, t, a=x0: art.el.append(f'<rect x="{f(a)}" y="{f(yy)}" width="{f(x1 - a)}" height="{t}" fill="{INK}"/>')
+    art.text(serif_b, 'Nutrition Facts', x0, y + 30, 32)
+    art.text(ar_m, 'القيمة الغذائية', x1, y + 28, 17, anchor='end')
+    y += 52
+    art.text(inter_b, 'Serving size', x0, y, 14)
+    art.text(inter_b, '1 tbsp (14 g)', x1, y, 14, anchor='end')
+    y += 9; bar(y, 7); y += 7
+    y += 15; art.text(inter_b, 'Amount per serving', x0, y, 11)
+    y += 30
+    art.text(serif_b, 'Calories', x0, y, 32)
+    art.text(serif_b, '121', x1, y, 38, anchor='end', features={'lnum': True})
+    y += 7; bar(y, 4.5); y += 4.5
+    y += 15; art.text(inter_b, '% Daily Value*', x1, y, 11, anchor='end')
+    fs = 13.5
+    for name, amt, dv, ind, bold in NUTRITION:
+        y += 3.6; bar(y, .9, x0 + (0 if ind == 0 else 18)); y += .9
+        y += 14.5
+        x = x0 + 18 * ind
+        w = art.text(inter_b if bold else inter_r, name, x, y, fs)
+        if amt:
+            art.text(inter_r, amt, x + w + 5, y, fs)
+        if dv:
+            art.text(inter_b, dv, x1, y, fs, anchor='end')
+    y += 5; bar(y, 7); y += 7
+    mid = (x0 + x1) / 2
+    for i, (a, da, b, db) in enumerate(MICROS):
+        y += 17
+        art.text(inter_r, a, x0, y, 12.5); art.text(inter_r, da, mid - 12, y, 12.5, anchor='end')
+        art.text(inter_r, b, mid + 12, y, 12.5); art.text(inter_r, db, x1, y, 12.5, anchor='end')
+        y += 4
+        if i == 0:
+            bar(y, .9)
+    y += 2; bar(y, 3.5); y += 3.5
+    fl = BL.Flow(box(x0, 0, x1, H), y + 13, margin=0)
+    fl.wrap(inter_r, FOOTNOTE, 9.6, 'left', 12, asc=7, desc=3)
+    art.ink += fl.ink
+    return fl.y - 12 + 4
 
 def details(art, x0, x1, y, items):
     for en_h, ar_h, en, ar, italic in items:
@@ -354,25 +375,54 @@ def details(art, x0, x1, y, items):
         art.text(ar_m, ar_h, x1, y + 1, 15, 'gold', anchor='end')
         y += 6
         fl = BL.Flow(box(x0, 0, x1, H), y, margin=0)
-        if italic:
-            fl.gap(21).wrap(serif_i, en, 24, 'left', 24, asc=16, desc=6)
-        else:
-            fl.gap(19).wrap(inter_r, en, 15, 'left', 19, asc=12, desc=4)
-        fl.gap(1).wrap(ar_r, ar, 16, 'right', 22, asc=14, desc=8)
+        fl.gap(18).wrap(inter_r, en, 13.5, 'left', 17, asc=12, desc=4)
+        fl.gap(1).wrap(ar_r, ar, 15, 'right', 20, asc=14, desc=8)
         art.ink += fl.ink
         y = fl.y - 10 + 12
     return y
 
-def coding(art, x0, x1, y):
-    """Dashed window for inkjet lot and best-before coding."""
-    h = 80
+def facts_row(art, x0, x1, y):
+    """Net volume and harvest season, side by side, as on the client's label."""
+    y += 16
+    mid = (x0 + x1) / 2
+    for a, (en_h, ar_h, en_v, ar_v) in ((x0, ('NET VOLUME', 'صافي الحجم', NET_EN, NET_AR)),
+                                       (mid + 8, ('HARVEST', 'موسم الحصاد', '2026', '٢٠٢٦'))):
+        b = a + (mid - 8 - x0)
+        art.text(inter_m, en_h, a, y, 11, 'gold', tracking=.2)
+        art.text(ar_m, ar_h, b, y + 18, 13.5, 'gold', anchor='end')
+        art.text(serif_b, en_v, a, y + 50, 34, features={'lnum': True})
+        art.text(ar_m, ar_v, b, y + 49, 19, anchor='end')
+    return y + 60
+
+def dates(art, x0, x1, y):
+    """Production date and shelf life in a ruled box (date as on the client's label; inkjet it per batch if preferred)."""
+    h = 100
     art.el.append(f'<rect x="{f(x0)}" y="{f(y)}" width="{f(x1 - x0)}" height="{h}" rx="5" fill="none" '
-                  f'stroke="{INK}" stroke-width="1.2" stroke-dasharray="5 4"/>')
-    for i, (en, ar) in enumerate((('LOT', 'التشغيلة'), ('BEST BEFORE', 'يفضل استهلاكه قبل'))):
-        yy = y + 28 + i * 36
-        art.text(inter_m, en, x0 + 12, yy, 11.5, tracking=.22)
-        art.text(ar_m, ar, x1 - 12, yy + 1, 14.5, anchor='end')
+                  f'stroke="{INK}" stroke-width="1.1"/>')
+    a, b = x0 + 12, x1 - 12
+    art.text(inter_m, 'PRODUCTION DATE', a, y + 22, 10.5, tracking=.2)
+    art.text(ar_m, 'تاريخ الإنتاج', b, y + 23, 14, anchor='end')
+    art.text(inter_b, 'NOV 2026', a, y + 44, 14, tracking=.08)
+    art.text(ar_m, 'نوفمبر ٢٠٢٦', b, y + 45, 16, anchor='end')
+    art.el.append(f'<path d="M{f(a)},{f(y + 56)}H{f(b)}" stroke="{INK}" stroke-width=".7" stroke-dasharray="3 3"/>')
+    art.text(inter_r, 'Best within 18 months', a, y + 74, 12.5)
+    art.text(inter_r, 'of production.', a, y + 90, 12.5)
+    art.text(ar_r, 'يُستهلك خلال ١٨ شهراً', b, y + 75, 14.5, anchor='end')
+    art.text(ar_r, 'من الإنتاج', b, y + 92, 14.5, anchor='end')
     return y + h
+
+QR_BOXES = []
+def qr_box(art, x, y, s=150):
+    """QR code area (the client's QR link to be supplied): white quiet zone with corner marks."""
+    QR_BOXES.append(box(x, y, x + s, y + s))
+    art.el.append(f'<rect x="{f(x)}" y="{f(y)}" width="{s}" height="{s}" rx="4" fill="#FFFFFF"/>')
+    q, m = 30, 12
+    for cx, cy in ((x + m, y + m), (x + s - m - q, y + m), (x + m, y + s - m - q)):
+        art.el.append(f'<rect x="{f(cx)}" y="{f(cy)}" width="{q}" height="{q}" fill="none" stroke="#B9B9B9" stroke-width="5"/>'
+                      f'<rect x="{f(cx + 10)}" y="{f(cy + 10)}" width="10" height="10" fill="#B9B9B9"/>')
+    d, _ = inter_r.line('QR', x + s / 2 + 15, y + s / 2 + 25, 15, tracking=.2, anchor='middle')
+    art.el.append(f'<path d="{d}" fill="#B9B9B9"/>')
+    return y + s
 
 def volume(art, x0, x1, y):
     y += 58
@@ -407,8 +457,9 @@ def col_top(excl, x0, x1, floor=0):
     return max(floor, g.bounds[3] if not g.is_empty else 0)
 
 def press(art, excl, nut_side, floor=0, split=330, gap=24):
-    """Nutrition + origin + coding in one column; tasting/ingredients/keep + barcode + recycling in the other.
-    Each column starts just under the cut's clearance across its own width, so the press follows the river."""
+    """Nutrition Facts, then the QR code and recycling mark, in one column; ingredients, acidity, storage, origin,
+    net volume / harvest and the dates box in the other. Each column starts just under the cut's clearance across
+    its own width, so the press follows the river."""
     if nut_side == 'left':
         n0, n1 = M, M + split; d0, d1 = n1 + gap, W - M
     else:
@@ -416,14 +467,14 @@ def press(art, excl, nut_side, floor=0, split=330, gap=24):
     yn = col_top(excl, n0, n1, floor) + 10
     yd = col_top(excl, d0, d1, floor) + 2
     yn = nutrition(art, n0, n1, yn)
-    yn = details(art, n0, n1, yn + 4, DETAILS[3:])
-    yn = coding(art, n0, n1, yn + 10)
-    yd = details(art, d0, d1, yd, DETAILS[:3])
-    yd = barcode(art, d1 - 300 if nut_side == 'left' else d0, yd + 14)
-    if yn <= yd:                                       # recycling mark closes the shorter column
-        recycle(art, n0, yn + 14); yn += 52
+    yd = details(art, d0, d1, yd, DETAILS)
+    yd = facts_row(art, d0, d1, yd)
+    yd = dates(art, d0, d1, yd + 12)
+    q = 130                                            # QR (13 mm) + recycling mark close the shorter column
+    if yn <= yd:                                       # mark on the left, QR on the right: clear of the round corner
+        recycle(art, n0, yn + 14 + q / 2 - 19); qr_box(art, n1 - q, yn + 14, q); yn += 14 + q
     else:
-        recycle(art, d1 - 300 if nut_side == 'left' else d0, yd + 14); yd += 52
+        recycle(art, d0, yd + 14 + q / 2 - 19); qr_box(art, d1 - q, yd + 14, q); yd += 14 + q
     return max(yn, yd)
 
 # ---------------------------------------------------------------- the four options
@@ -442,7 +493,7 @@ def through(art, shape, cut, logo_pt, clear_up=58, clear_low=96):
 
 def make(name, top, bottom, leaf, stem, leaves, olives, curves, pool, align, story_y_gap=12,
          arabic_first=False, micro='en', micro_region=None, micro_avoid=True, nut_side='left', seed=0,
-         logo_top=262, logo_w=240, through_cut=True, foil_side=None, story_k=1.0):
+         logo_top=262, logo_w=240, through_cut=True, foil_side=None, story_k=1.0, dy=0):
     art = Art()
     shape, lg = outline(top, bottom, leaf)
     art.stroke(leaf_veins(lg), w=1.6)
@@ -500,9 +551,10 @@ BOT = [(-10, 1660), (260, 1702), (520, 1700), (760, 1668)]
 def design_a():
     """The River: leaf break top right; the channel falls right to left, the pool on the right."""
     pool = (592, 862)
-    c = [(800, 786), (690, 830), pool, (440, 922), (220, 966), (-60, 1004)]
+    c = [(800, 786), (690, 830), pool, (440, 888), (220, 908), (-60, 924)]
     return make('The River', TOP_R, BOT, LEAF_R, *BRANCH_R, [c], pool, 'left', seed=21,
-                foil_side=lower_of(c[::-1]), micro_region=lower_of(c[::-1]), nut_side='left')
+                foil_side=lower_of(c[::-1]), micro_region=lower_of(c[::-1]), nut_side='left',
+                logo_w=225, story_k=.95)
 
 @option
 def design_b():
@@ -524,9 +576,9 @@ def design_c():
 @option
 def design_d():
     """The Confluence: two streams from either edge meet in a central pool under a centred header."""
-    pool = (375, 898)
-    l = [(-70, 820), (120, 844), (262, 878), pool]
-    r = [(820, 828), (630, 850), (488, 880), pool]
+    pool = (375, 860)
+    l = [(-70, 782), (120, 806), (262, 840), pool]
+    r = [(820, 790), (630, 812), (488, 842), pool]
     v = l[:-1] + [pool] + r[:-1][::-1]
     return make('The Confluence', TOP_R, BOT, LEAF_R, *BRANCH_R, [l, r], pool, 'center', seed=13,
                 foil_side=lower_of(v), micro_region=lower_of(v), micro_avoid=False, nut_side='left',
@@ -554,7 +606,10 @@ def main():
     keys = sys.argv[2:] or sorted(OPTIONS)
     made = []
     for k in keys:
+        QR_BOXES.clear()
         name, art, shape, pieces, medal, end, end_story = OPTIONS[k]()
+        if not pieces.buffer(-12).contains(QR_BOXES[-1]):
+            print(f'  ! river-{k}: QR box comes within 1.2 mm of the die-line')
         if end > H - 40:
             print(f'  ! river-{k}: press runs to y={end:.0f} (> {H - 40})')
         svg = CW.recolor(svg_doc(name, shape, pieces, art, medal), PAL)
