@@ -63,9 +63,10 @@ All four share these elements:
   - Produced and packed by OLife.
   - Production date November 2026; best within 18 months.
 - Only the two story lines are draft copy.
-- **Net volume:** the client's facts sheet says 500 ml, but the bottle here is 1 L, so the label shows 1 L (`NET_EN`/`NET_AR` in `tools/back_river.py`). Confirm which is right.
+- **Net volume:** 1 L, confirmed by the client (these labels are for the 1 L bottle).
 - **QR code:** the client's own code (`reference/olife-qr.png`), opening https://olife-store.pages.dev/ig. It is traced module by module into vector (`tools/qr.json`), printed in ink on white, and checked to decode on every design. Test-scan the printed proof before the full run.
-- **Barcode:** the client's facts have no EAN barcode. Add one if the oil is sold through supermarkets.
+- **Barcode:** none, by the client's decision.
+- **Packer address:** not needed, by the client's decision.
 
 ```bash
 python3 tools/back_river.py eucalyptus        # all four + sheet; add a b c d to build only some
@@ -74,7 +75,7 @@ python3 tools/back_river.py eucalyptus        # all four + sheet; add a b c d to
 ## Variant: A with the OLife tree
 `olife-back-a-tree-vs-drop-eucalyptus.png` shows two versions of design A side by side: the foil oil drop, and the olive tree from the client's earlier label. In the tree version, the tree sits on its own round piece in the pool: paper ground, a foil ring, and the tree in ink.
 
-The tree is traced from a small photo (about 120 px tall) by `tools/trace_tree.py`, so it is good enough for mockups only. For print, use the original vector artwork of the tree.
+The tree is the OLife brand tree drawn as clean vector art by `tools/draw_tree.py` (it replaces the earlier trace of a small photo, `tools/trace_tree.py`). It is print-ready at any size.
 
 ```bash
 python3 tools/back_river.py eucalyptus a --tree   # writes river-a-eucalyptus-tree.svg/png
@@ -82,7 +83,7 @@ python3 tools/back_river.py eucalyptus a --tree   # writes river-a-eucalyptus-tr
 
 ### Golden olives on the tree
 `olife-back-a-tree-golden-olives-eucalyptus.png` shows design A with the tree's olives in three golds: Champagne #D8BC7E, Antique #B48A3C and Rose #C9967A. Each one appears as the full label plus a close-up of the pool.
-- The olive positions follow the olives in the client's original tree, set in `tools/trace_tree.py`.
+- The olive positions follow the olives in the client's original tree, set in `OLIVES` in `tools/draw_tree.py`.
 - They are drawn about twice the size they are in the photo, so they still read at 9 mm.
 ```bash
 for c in '#D8BC7E' '#B48A3C' '#C9967A'; do python3 tools/back_river.py eucalyptus a --tree --olives "$c"; done
@@ -110,9 +111,6 @@ Wording pass:
 - **Recycling:** "GLASS · GL 71 · RECYCLABLE / قابل لإعادة التدوير".
 - **Micro-text:** "EARLY HARVEST · SINAI, EGYPT · SEASON 2026", so "harvest" is not repeated.
 
-Still open:
-- 1 L or 500 ml.
-- The packer's address, which food-labelling rules normally require next to "Produced and packed by OLife".
 
 ```bash
 python3 tools/back_river.py eucalyptus a --tree --olives '#8E9F4E'

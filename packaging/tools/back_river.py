@@ -53,7 +53,7 @@ AR_STORY = ("من طبيعة سيناء المميزة، يُقطف زيتونن
             "لتكشف كل قطرة عن نكهة فاكهية طازجة، مستوحاة من خير الأرض.")   # the client's own Arabic copy
 AR_NAME = ('زيت زيتون', 'بكر ممتاز')
 SUBHEAD = ['Early Harvest', 'Sinai', 'Egypt']
-NET_EN, NET_AR = '1 L', '١ لتر'                     # the client's facts sheet says 500 ml; the bottle here is 1 L
+NET_EN, NET_AR = '1 L', '١ لتر'                     # 1 L confirmed by the client
 R_POOL = 84
 DETAILS = [
     ('STORAGE', 'طريقة الحفظ', 'Store in a cool, dry place away from light and direct sunlight. Close tightly after use.',
@@ -65,7 +65,7 @@ DETAILS = [
 # as given by the client (not on that certificate). Unconfirmed figures would show
 # until then they show '??' on a highlight so they cannot be mistaken for real figures.
 QUALITY = [
-    ('Acidity (as oleic acid)', 'الحموضة كحمض الأوليك', ('< 0.8%',), 'أقل من ٠٫٨٪', True),
+    ('Acidity', 'الحموضة', ('< 0.8%',), 'أقل من ٠٫٨٪', True),
     ('Peroxide value', 'رقم البيروكسيد', ('3.35', ' meq O', '2', '/kg'), '٣٫٣٥ ملي مكافئ لكل كجم', True),
     ('Polyphenols', 'البوليفينولات', ('420', ' mg/kg'), '٤٢٠ ملجم لكل كجم', True),   # client's figure
 ]
