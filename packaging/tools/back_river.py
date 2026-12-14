@@ -381,16 +381,14 @@ def details(art, x0, x1, y, items):
     return y
 
 def slogan(art, x0, x1, y):
-    """The brand slogan in Arabic only, set like the front sticker's tagline: Noto Sans Arabic 400 in gold foil,
-    with the same open word spacing; right-aligned at the top of the column."""
-    size = 30
-    words = B.TAGLINE.count(' ')
-    width = lambda sz: B.arabic.advance(B.TAGLINE, sz) + words * B.TAG_SPACE * sz
-    size = min(size, size * (x1 - x0) / width(size))
-    w = width(size)
+    """The brand slogan in Arabic only, as on the front sticker: calligraphy 3a (Reem Kufi, ink letters, gold
+    tashkeel and diamond), right-aligned at the top of the column."""
+    size = min(34, 34 * (x1 - x0) / B.slogan_width(34))
+    w = B.slogan_width(size)
     y += 36
     line = np.stack([np.linspace(x1 - w, x1, 50), np.full(50, y)], 1)
-    art.gold.append(B.arabic.on_curve(B.TAGLINE, line, size, word_space=B.TAG_SPACE))
+    ink, gold = B.slogan_on_curve(line, size)
+    art.ink.append(ink); art.gold.append(gold)
     y += 22                                            # a short foil hairline with a diamond, as in the header
     L = 120
     art.el.append(f'<path d="M{f(x1 - L)},{f(y)}H{f(x1)}" stroke="{GOLD}" stroke-width="1.1"/>'

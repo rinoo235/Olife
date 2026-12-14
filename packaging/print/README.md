@@ -53,3 +53,13 @@ python3 tools/print_pdf.py eucalyptus --width-mm 75 --height-mm 170   # the defa
 python3 tools/print_pdf.py eucalyptus --width-mm 68 --height-mm 0     # original proportions
 ```
 Needs: `reportlab`, `pikepdf`, `shapely`, and the ECI profile at `/usr/share/color/icc/ISOcoated_v2_300_eci.icc` (Debian/Ubuntu package `icc-profiles`).
+
+## Slogan: calligraphy 3a
+The front slogan "من أرض مباركة لحياة مباركة" is set in calligraphy **3a** from the slogan studies (`slogan/03a-kufic-tashkeel-minimal.svg` on the slogan branch):
+- **Typeface:** Reem Kufi, weight 500 (OFL; `fonts/ReemKufi-wght.ttf` and the static instance `fonts/ReemKufi-500.ttf`).
+- **Tashkeel:** minimal: ٍ on أرض and on حياة.
+- **Phrases:** the two phrases sit either side of a small diamond.
+- **Colour:** the letters are in ink (K-rich dark green on Eucalyptus); the tashkeel and the diamond are in gold.
+- **Curve:** it follows the same rising curve as the old tagline, and its size matches the old tagline's length.
+
+The back sticker's slogan uses the same 3a lettering, set straight.

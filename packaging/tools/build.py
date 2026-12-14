@@ -314,7 +314,61 @@ def quad(p0, p1, p2, n=400):
     return (1 - t) ** 2 * np.array(p0) + 2 * (1 - t) * t * np.array(p1) + t ** 2 * np.array(p2)
 TAG_CURVE = quad((446, 1072), (630, 1006), (852, 866))
 TAGLINE, TAG_SIZE, TAG_SPACE = 'من أرض مباركة لحياة مباركة', 40, 0.16
-ARABIC = arabic.on_curve(TAGLINE, TAG_CURVE, TAG_SIZE, word_space=TAG_SPACE)
+
+# The slogan as the client's chosen calligraphy "3a" (from the slogan studies): Reem Kufi 500, minimal tashkeel,
+# two phrases with a foil diamond between them; letters in ink, tashkeel marks and diamond in gold foil.
+KUFI_FILE = 'ReemKufi-500.ttf'
+if not os.path.exists(os.path.join(FONTS, KUFI_FILE)):          # static instance of the variable font (OFL)
+    from fontTools.varLib import instancer
+    _vf = TTFont(os.path.join(FONTS, 'ReemKufi-wght.ttf'))
+    instancer.instantiateVariableFont(_vf, {'wght': 500}, inplace=True)
+    _vf.save(os.path.join(FONTS, KUFI_FILE))
+kufi = Font(KUFI_FILE)
+SLOGAN_3A = ('من أرضٍ مباركة', 'لحياةٍ مباركة')
+SLOGAN_GAP = 110 / 84                                            # gap between phrases, in em (as in 3a)
+
+def slogan_width(size):
+    return (kufi.advance(SLOGAN_3A[0], size) + kufi.advance(SLOGAN_3A[1], size) + SLOGAN_GAP * size)
+
+def slogan_on_curve(curve, size):
+    """Lay 3a along a curve drawn left to right (the first phrase reads first, so it sits on the right).
+    Returns (ink path, gold path)."""
+    curve = np.asarray(curve, float)
+    seg = np.hypot(*np.diff(curve, axis=0).T); arc = np.concatenate([[0], np.cumsum(seg)])
+    s = size / kufi.upem
+    def at(dist):
+        i = int(np.clip(np.searchsorted(arc, dist), 1, len(curve) - 1))
+        P = curve[i - 1] + (curve[i] - curve[i - 1]) * ((dist - arc[i - 1]) / max(seg[i - 1], 1e-9))
+        return P, math.atan2(*(curve[i] - curve[i - 1])[::-1])
+    ink, gold = [], []
+    pos = (arc[-1] - slogan_width(size)) / 2
+    def shaped(text):                                            # glyphs + whether each comes from a haraka
+        buf = hb.Buffer(); buf.add_str(text); buf.guess_segment_properties()
+        buf.cluster_level = hb.BufferClusterLevel.MONOTONE_CHARACTERS
+        hb.shape(kufi.hbfont, buf, {})
+        return [(kufi.order[i.codepoint], p.x_advance, p.x_offset, p.y_offset, '\u064b' <= text[i.cluster] <= '\u0652')
+                for i, p in zip(buf.glyph_infos, buf.glyph_positions)]
+    def run(text, pos):
+        for name, adv, xo, yo, haraka in shaped(text):
+            mid = pos + adv * s / 2
+            P, ang = at(mid); ca, sa = math.cos(ang), math.sin(ang)
+            ox, oy = -adv * s / 2 + xo * s, -yo * s
+            d = kufi.glyph_d(name, (s * ca, s * sa, s * sa, -s * ca, P[0] + ox * ca - oy * sa, P[1] + ox * sa + oy * ca))
+            (gold if haraka else ink).append(d)
+            pos += adv * s
+        return pos
+    pos = run(SLOGAN_3A[1], pos)
+    P, ang = at(pos + SLOGAN_GAP * size / 2)                     # diamond, 26/84 em above the baseline
+    nx, ny = math.sin(ang), -math.cos(ang)
+    cx, cy = P[0] + nx * size * 26 / 84, P[1] + ny * size * 26 / 84
+    r = size * 7 / 84 * math.sqrt(2)
+    pts = [(cx + r * math.cos(ang + k * math.pi / 2), cy + r * math.sin(ang + k * math.pi / 2)) for k in range(4)]
+    gold.append('M' + 'L'.join(f'{f(x)},{f(y)}' for x, y in pts) + 'Z')
+    run(SLOGAN_3A[0], pos + SLOGAN_GAP * size)
+    return ''.join(ink), ''.join(gold)
+
+SLOGAN_SIZE = TAG_SIZE * (arabic.advance(TAGLINE, TAG_SIZE) + TAGLINE.count(' ') * TAG_SPACE * TAG_SIZE) / slogan_width(TAG_SIZE)
+ARABIC_INK, ARABIC_GOLD = slogan_on_curve(TAG_CURVE, SLOGAN_SIZE)
 
 # four-point star
 def star(cx, cy, rx, ry, w):
@@ -367,9 +421,10 @@ def label_art(gold_fill='url(#goldFoil)', line_fill='url(#goldLine)'):
   </g>
   <g id="type" fill="{C['ink']}">
     <path d="{INK_TYPE}"/>
+    <path d="{ARABIC_INK}"/>
   </g>
   <g id="gold-foil" fill="{gold_fill}">
-    <path d="{ARABIC}"/>
+    <path d="{ARABIC_GOLD}"/>
     <path d="{STAR}"/>
     <path d="{SPARK}"/>
   </g>'''

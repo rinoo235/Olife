@@ -153,8 +153,7 @@ DY_LOGO = Y(300) - 300                                    # wordmark in the head
 DY_BLOCK = Y(750) - 750                                   # EXTRA VIRGIN / OLIVE OIL / ACIDITY
 DY_STAR = Y(1124) - 1124
 DY_FOOT = Y(uy1) - uy1                                    # footer keeps its margin above the base
-ARABIC = B.arabic.on_curve(B.TAGLINE, np.stack([B.TAG_CURVE[:, 0], Y(B.TAG_CURVE[:, 1])], 1),
-                           B.TAG_SIZE, word_space=B.TAG_SPACE)
+ARABIC_INK, ARABIC_GOLD = B.slogan_on_curve(np.stack([B.TAG_CURVE[:, 0], Y(B.TAG_CURVE[:, 1])], 1), B.SLOGAN_SIZE)
 s = args.width_mm * mm / (bx1 - bx0)                     # points per label unit
 bleed_u = args.bleed_mm * mm / s
 bleed_poly = label_poly.buffer(bleed_u, join_style=1)
@@ -218,7 +217,8 @@ c.restoreState()
 for d, dy, color in [(B.TYPE_BLOCK, DY_BLOCK, C['ink']), (B.TYPE_FOOT, DY_FOOT, C['ink']),
                      (B.STAR + B.SPARK, DY_STAR, C['gold'])]:
     c.saveState(); c.translate(0, dy); fill(d, color); c.restoreState()
-fill(ARABIC, C['gold'])
+fill(ARABIC_INK, C['ink'])
+fill(ARABIC_GOLD, C['gold'])
 # 5. cut line: spot colour, overprint, hairline
 c.setStrokeOverprint(True)
 c.setStrokeColor(CUT); c.setLineWidth(0.25 / s); c.setLineJoin(1)
