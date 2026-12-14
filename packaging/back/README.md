@@ -43,7 +43,7 @@ All four share these elements:
   - Ingredients, acidity, storage and origin, in English and Arabic.
   - Net volume and harvest season.
   - Production date and shelf life in a ruled box.
-  - QR code area, 13 mm.
+  - QR code, 14 mm (29×29 modules, 0.42 mm each, 2-module white quiet zone).
   - GL 71 green-glass recycling mark.
 
 | | Design | Idea |
@@ -64,7 +64,7 @@ All four share these elements:
   - Production date November 2026; best within 18 months.
 - Only the two story lines are draft copy.
 - **Net volume:** the client's facts sheet says 500 ml, but the bottle here is 1 L, so the label shows 1 L (`NET_EN`/`NET_AR` in `tools/back_river.py`). Confirm which is right.
-- **QR code:** the area is a placeholder until the client sends the link.
+- **QR code:** the client's own code (`reference/olife-qr.png`), opening https://olife-store.pages.dev/ig. It is traced module by module into vector (`tools/qr.json`), printed in ink on white, and checked to decode on every design. Test-scan the printed proof before the full run.
 - **Barcode:** the client's facts have no EAN barcode. Add one if the oil is sold through supermarkets.
 
 ```bash
@@ -112,7 +112,6 @@ Wording pass:
 
 Still open:
 - 1 L or 500 ml.
-- The QR link.
 - The packer's address, which food-labelling rules normally require next to "Produced and packed by OLife".
 
 ```bash

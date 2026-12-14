@@ -10,7 +10,7 @@ Units are 0.1 mm. Every text is outlined; colours use the base roles and are rec
 Copy in [brackets] is placeholder; story and tasting copy are drafts; nutrition values are typical and must be
 confirmed by the producer's lab.
 """
-import os, sys, subprocess, math
+import os, sys, subprocess, math, json
 import numpy as np
 import shapely
 from PIL import Image, ImageDraw
@@ -426,16 +426,26 @@ def dates(art, x0, x1, y):
     return y + h
 
 QR_BOXES = []
-def qr_box(art, x, y, s=150):
-    """QR code area (the client's QR link to be supplied): white quiet zone with corner marks."""
+QR = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'qr.json')))   # the client's QR (reference/olife-qr.png)
+
+def qr_box(art, x, y, s=150, quiet=2):
+    """The client's QR code (opens QR['url']), traced module by module into vector, on a white box.
+    The box holds a 2-module quiet zone; the pale label around it adds to that."""
     QR_BOXES.append(box(x, y, x + s, y + s))
-    art.el.append(f'<rect x="{f(x)}" y="{f(y)}" width="{s}" height="{s}" rx="4" fill="#FFFFFF"/>')
-    q, m = 30, 12
-    for cx, cy in ((x + m, y + m), (x + s - m - q, y + m), (x + m, y + s - m - q)):
-        art.el.append(f'<rect x="{f(cx)}" y="{f(cy)}" width="{q}" height="{q}" fill="none" stroke="#B9B9B9" stroke-width="5"/>'
-                      f'<rect x="{f(cx + 10)}" y="{f(cy + 10)}" width="10" height="10" fill="#B9B9B9"/>')
-    d, _ = inter_r.line('QR', x + s / 2 + 15, y + s / 2 + 25, 15, tracking=.2, anchor='middle')
-    art.el.append(f'<path d="{d}" fill="#B9B9B9"/>')
+    art.el.append(f'<rect x="{f(x)}" y="{f(y)}" width="{s}" height="{s}" rx="3" fill="#FFFFFF"/>')
+    n = QR['n']; m = s / (n + 2 * quiet); ox, oy = x + quiet * m, y + quiet * m
+    d = []
+    for r, row in enumerate(QR['modules']):
+        c = 0
+        while c < n:
+            if row[c]:
+                c0 = c
+                while c < n and row[c]:
+                    c += 1
+                d.append(f'M{f(ox + c0 * m)},{f(oy + r * m)}H{f(ox + c * m)}V{f(oy + (r + 1) * m)}H{f(ox + c0 * m)}Z')
+            else:
+                c += 1
+    art.el.append(f'<path d="{"".join(d)}" fill="{INK}" shape-rendering="crispEdges"/>')
     return y + s
 
 def volume(art, x0, x1, y):
@@ -470,6 +480,8 @@ def col_top(excl, x0, x1, floor=0):
     g = excl.intersection(box(x0, 0, x1, H))
     return max(floor, g.bounds[3] if not g.is_empty else 0)
 
+QR_SIZE = 140                                          # 14 mm: 0.42 mm modules, scans from a phone
+
 def press(art, excl, nut_side, floor=0, split=330, gap=24):
     """Nutrition Facts, then the QR code and recycling mark, in one column; ingredients, acidity, storage, origin,
     net volume / harvest and the dates box in the other. Each column starts just under the cut's clearance across
@@ -485,7 +497,7 @@ def press(art, excl, nut_side, floor=0, split=330, gap=24):
     yd = details(art, d0, d1, yd, DETAILS)
     yd = facts_row(art, d0, d1, yd)
     yd = dates(art, d0, d1, yd + 12)
-    q = 130                                            # QR (13 mm) + recycling mark close the shorter column
+    q = QR_SIZE                                        # QR + recycling mark close the shorter column
     if yn <= yd:                                       # mark on the left, QR on the right: clear of the round corner
         recycle(art, n0, yn + 14 + q / 2 - 19); qr_box(art, n1 - q, yn + 14, q); yn += 14 + q
     else:
