@@ -236,6 +236,9 @@ def bank_curve(dist, level, region, avoid):
     return p if p[0, 0] < p[-1, 0] else p[::-1]
 
 import tree_art
+PRINT = '--print' in sys.argv                       # also write the CMYK print PDF (print/olife-back-<slug>-cmyk.pdf)
+if PRINT:
+    sys.argv.remove('--print')
 MEDAL = 'tree' if '--tree' in sys.argv else 'drop'
 if '--tree' in sys.argv:
     sys.argv.remove('--tree')
@@ -446,6 +449,9 @@ def dates(art, x0, x1, y):
     return y + h
 
 QR_BOXES = []
+def _lum(h):
+    return sum(int(h[i:i + 2], 16) * w for i, w in ((1, .299), (3, .587), (5, .114)))
+QR_INK = min(PAL['ink'], PAL['paper'], key=_lum)       # the darker of the colourway's ink and ground: QR stays dark on white
 QR = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'qr.json')))   # the client's QR (reference/olife-qr.png)
 
 def qr_box(art, x, y, s=150, quiet=2):
@@ -465,7 +471,7 @@ def qr_box(art, x, y, s=150, quiet=2):
                 d.append(f'M{f(ox + c0 * m)},{f(oy + r * m)}H{f(ox + c * m)}V{f(oy + (r + 1) * m)}H{f(ox + c0 * m)}Z')
             else:
                 c += 1
-    art.el.append(f'<path d="{"".join(d)}" fill="{INK}" shape-rendering="crispEdges"/>')
+    art.el.append(f'<path d="{"".join(d)}" fill="{QR_INK}" shape-rendering="crispEdges"/>')
     return y + s
 
 def volume(art, x0, x1, y):
@@ -633,12 +639,21 @@ def design_d():
                 logo_w=190, logo_top=246, story_k=.83, story_y_gap=0)
 
 # ---------------------------------------------------------------- write + render
-def svg_doc(name, shape, pieces, art, medal):
+def svg_doc(name, shape, pieces, art, medal, bleed=None):
+    """The label SVG. With bleed=(mm, slug mm) it is the print version: the ground runs past the cut and the
+    viewBox takes in bleed and slug around the die's bounding box."""
     die = unary_union([pieces, medal])
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 {W + 40} {H + 40}" width="{W + 40}" height="{H + 40}">
+    ground = pieces
+    vb = (-20, -20, W + 40, H + 40)
+    if bleed:
+        ground = die.buffer(bleed[0] * 10, join_style=1)
+        x0, y0, x1, y1 = die.bounds
+        m = (bleed[0] + bleed[1]) * 10
+        vb = (x0 - m, y0 - m, x1 - x0 + 2 * m, y1 - y0 + 2 * m)
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb[0]:.2f} {vb[1]:.2f} {vb[2]:.2f} {vb[3]:.2f}" width="{vb[2]:.0f}" height="{vb[3]:.0f}">
 <title>OLife back label — {name} — {PAL_NAME}</title>
 <defs>{B.DEFS}</defs>
-<g id="substrate"><path d="{path_of(pieces)}" fill="{PAPER}"/></g>
+<g id="substrate"><path d="{path_of(ground)}" fill="{PAPER}"/></g>
 <g id="art">{''.join(art.el)}</g>
 <g id="type-ink" fill="{INK}"><path d="{''.join(art.ink)}"/></g>
 <g id="type-gold" fill="{GOLD}"><path d="{''.join(art.gold)}"/></g>
@@ -666,6 +681,13 @@ def main():
         open(p + '.svg', 'w').write(svg)
         subprocess.run(['node', os.path.join(HERE, 'render.js'), p + '.svg', p + '.png', '3', '1'], check=True, env=env)
         print(f'wrote river-{k}-{SLUG} ({name}), story ends y={end_story:.0f}, press ends y={end:.0f}')
+        if PRINT:
+            import back_print as BP
+            die = unary_union([pieces, medal])
+            pdf = os.path.join(B.ROOT, 'print', f'olife-back-{SLUG}-cmyk.pdf')
+            sp = CW.recolor(svg_doc(name, shape, pieces, art, medal, bleed=(BP.BLEED, BP.SLUG_MM)), PAL)
+            tw, th, pw, ph = BP.make(sp, die, PAL, pdf, os.path.join(B.ROOT, 'print', f'olife-back-{SLUG}-proof.png'))
+            print(f'wrote {os.path.relpath(pdf, B.ROOT)}: die-cut {tw:.1f} x {th:.1f} mm, page {pw:.1f} x {ph:.1f} mm')
         made.append((k, name, p + '.png'))
     if len(made) == 4 and MEDAL == 'drop':
         sheet(made)

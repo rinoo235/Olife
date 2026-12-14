@@ -48,6 +48,28 @@ Same size and specs as Eucalyptus: 75 × 170 mm, 2 mm bleed, FOGRA39, CutContour
 
 Maximum total ink is 257%. The cream type is reversed out of a 4-colour dark background, and the smallest lines are about 5.5 pt, so ask for a tight-registration proof. If the printer allows it, a white or cream spot colour for the type removes that risk.
 
+## Back labels: `olife-back-eucalyptus-cmyk.pdf`, `olife-back-olive-grove-cmyk.pdf`
+Design A ("The River"), with the OLife tree in the medallion. Built by `python3 tools/back_river.py <slug> a --tree --olives '#8E9F4E' --print`
+(`tools/back_print.py`). Same specs as the fronts:
+- Die-cut 75 × 169.1 mm in several pieces: the upper panel, the lower panel and the floating tree medallion. The
+  CutContour line runs round every piece. The gaps between the pieces are waste: the bottle shows through there.
+- 2 mm bleed round every piece, crop marks, FOGRA39 OutputIntent, vector only, all text outlined.
+- Every colour is converted with the same sRGB → ISO Coated v2 300% transform as the front, so the ink, ground and gold
+  builds are identical on front and back. Gold foil gradients print as the flat gold; there is no transparency.
+- The QR code prints in the colourway's darkest colour on a white box (dark green on Eucalyptus, dark olive on
+  Olive Grove), so it scans on both. Test-scan the printed proof.
+- Proofs: `olife-back-<slug>-proof.png`.
+
+## Files for the printer
+| Sticker | File |
+| --- | --- |
+| Eucalyptus front | `print/olife-sticker-eucalyptus-cmyk.pdf` |
+| Eucalyptus back | `print/olife-back-eucalyptus-cmyk.pdf` |
+| Olive Grove front | `print/olife-sticker-olive-grove-cmyk.pdf` |
+| Olive Grove back | `print/olife-back-olive-grove-cmyk.pdf` |
+
+`olife-printer-files.png` shows all four exactly as they are, with bleed, cut lines and crop marks.
+
 ## Rebuild / other colourways
 ```bash
 python3 tools/print_pdf.py eucalyptus              # any slug from tools/colorways.py
