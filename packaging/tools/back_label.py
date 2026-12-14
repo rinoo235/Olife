@@ -47,8 +47,9 @@ class ArabicFont:
         return self.font.advance(self._fix(text), size, **kw)
     def line(self, text, x, y, size, **kw):
         return self.font.line(self._fix(text), x, y, size, **kw)
-ar_m = ArabicFont(B.Font('noto-sans-arabic-arabic-500-normal.woff2'))
-ar_r = ArabicFont(B.arabic)
+# the fontsource Arabic subsets have no '.', so these copies add Noto Sans Arabic's own full stop (from its latin subset)
+ar_m = ArabicFont(B.Font('noto-sans-arabic-arabic-500-punct.ttf'))
+ar_r = ArabicFont(B.Font('noto-sans-arabic-arabic-400-punct.ttf'))
 f = B.f
 
 # ---------------------------------------------------------------- geometry helpers

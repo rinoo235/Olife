@@ -47,9 +47,10 @@ cr, soften, path_of, lines_d = BL.cr, BL.soften, BL.path_of, BL.lines_d
 # Product facts are the client's own (reference/olife-back-facts.png): early harvest, Sinai (the client asked to drop "North"), harvest season 2026,
 # acidity less than 0.8%, harvested and packed by OLife (client, Dec 2026), bottling date November 2026, best within 18 months,
 # US-style nutrition facts per 1 tbsp (14 g). Only the two story lines are draft marketing copy.
-EN_STORY = ("From the blessed land of Sinai: early-harvest olives, pressed into a fresh, fruity "
+EN_STORY = ("From the blessed land of Sinai: early-harvest olives, cold pressed into a fresh, fruity "
             "extra virgin olive oil.")
-AR_STORY = "من أرض سيناء المباركة، زيت زيتون بكر ممتاز من حصاد مبكر بنكهة طازجة غنية"
+AR_STORY = ("من طبيعة سيناء المميزة، يُقطف زيتوننا في بداية موسم الحصاد ويُعصر على البارد بعناية. "
+            "لتكشف كل قطرة عن نكهة فاكهية طازجة، مستوحاة من خير الأرض.")   # the client's own Arabic copy
 AR_NAME = ('زيت زيتون', 'بكر ممتاز')
 SUBHEAD = ['Early Harvest', 'Sinai', 'Egypt']
 NET_EN, NET_AR = '1 L', '١ لتر'                     # the client's facts sheet says 500 ml; the bottle here is 1 L

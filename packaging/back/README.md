@@ -34,7 +34,7 @@ All four share these elements:
 - **Leaf break:** the die-cut grows into a leaf with inked veins.
 - **Crown:** a fine-line olive branch runs across it, with three foil olives.
 - **Header:** the wordmark, then the Arabic product name, tracked caps, an italic line with foil bullets, and a hairline with a diamond.
-- **Story:** English and Arabic text, wrapped so each line ends a set distance from the cut.
+- **Story:** EN "From the blessed land of Sinai: early-harvest olives, cold pressed into a fresh, fruity extra virgin olive oil." / AR (the client's own copy) "من طبيعة سيناء المميزة، يُقطف زيتوننا في بداية موسم الحصاد ويُعصر على البارد بعناية. لتكشف كل قطرة عن نكهة فاكهية طازجة، مستوحاة من خير الأرض." The Arabic back text uses `fonts/noto-sans-arabic-arabic-400/500-punct.ttf`: the fontsource subsets with Noto Sans Arabic's own full stop added.
 - **Channel:** a cut 3.4 to 4.2 mm wide, through which the glass shows. It opens into a pool about 17 mm across, holding a separate foil drop with "سيناء · SINAI" reversed out.
 - **Banks:** each bank has two blind-debossed contours, and the lower bank adds one foil line.
 - **Micro-text:** foil type follows the lower bank: EARLY HARVEST · SINAI · EGYPT · HARVEST SEASON 2026. On C it is in Arabic.
@@ -117,3 +117,5 @@ Still open:
 ```bash
 python3 tools/back_river.py eucalyptus a --tree --olives '#8E9F4E'
 ```
+
+- With the longer Arabic story, option C (The Wadi) no longer fits its story piece; A, the chosen design, fits.
