@@ -138,3 +138,70 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+
+def sheet(w_mm, h_mm, margin=5, out=None):
+    """Whole stickers on a fixed sheet: fronts only, backs only, and the best equal front+back mix
+    (front columns on the left, back columns on the right)."""
+    global MARGIN, LEN
+    MARGIN, LEN = margin, h_mm
+    tmp = tempfile.mkdtemp(); cut = os.path.join(tmp, 'front.png')
+    subprocess.run([sys.executable, os.path.join(HERE, 'print_pdf.py'), 'eucalyptus', '--cut-png', cut],
+                   check=True, capture_output=True)
+    S = os.path.join(ROOT, 'print')
+    shapes = {'front': shape(cut, 75, 170), 'back': shape(os.path.join(S, 'olife-back-eucalyptus-proof.png'), 75, 169.1)}
+    art = {'front': Image.open(cut).convert('RGBA'), 'back': Image.open(os.path.join(S, 'olife-back-eucalyptus-proof.png')).convert('RGBA')}
+    nests = {k: best_nest(m) for k, m in shapes.items()}
+    usable_h = (h_mm - 2 * margin) * PX
+
+    def place(name, x0, x1):
+        """Positions (x px, y px, turned) of whole stickers of one kind between x0 and x1 (px, usable area)."""
+        F, R, py, (pair, dy, d1, d2) = nests[name]
+        pos, x, turn = [], x0, False
+        while x + F.shape[1] <= x1:
+            off = dy if turn else 0
+            r = 0
+            while off + r * py + F.shape[0] <= usable_h:
+                pos.append((x, off + r * py, turn)); r += 1
+            x += d1 if not turn else d2
+            turn = not turn
+        return pos
+
+    W = (w_mm - 2 * margin) * PX
+    res = {'front': place('front', 0, W), 'back': place('back', 0, W)}
+    best = None
+    for split in range(0, int(W) + 1, 2):
+        f = place('front', 0, split)
+        if not f:
+            continue
+        fx = max(x for x, y, t in f) + nests['front'][0].shape[1]
+        b = place('back', fx, W)
+        if best is None or min(len(f), len(b)) > min(len(best[0]), len(best[1])):
+            best = (f, b)
+    res['mixed'] = best
+    if out:
+        font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 30)
+        fs = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 22)
+        K = 1.6                                           # px per mm in the picture
+        panels = [('Fronts only', [('front', p) for p in res['front']]),
+                  ('Backs only', [('back', p) for p in res['back']]),
+                  ('Front + back sets', [('front', p) for p in best[0]] + [('back', p) for p in best[1]])]
+        pw, ph = int(w_mm * K), int(h_mm * K); pad = 60
+        sh = Image.new('RGB', (pad + 3 * (pw + pad), ph + 230), (233, 228, 218)); d = ImageDraw.Draw(sh)
+        for i, (title, items) in enumerate(panels):
+            im = Image.new('RGB', (pw, ph), (250, 250, 247))
+            for name, (x, y, t) in items:
+                F = nests[name][0]
+                a = art[name].resize((int((F.shape[1] / PX - 2 * GAP) * K), int((F.shape[0] / PX - 2 * GAP) * K)), Image.LANCZOS)
+                if t:
+                    a = a.rotate(180)
+                im.paste(a, (int((margin + x / PX + GAP) * K), int((margin + y / PX + GAP) * K)), a)
+            X = pad + i * (pw + pad)
+            sh.paste(im, (X, 140)); d.rectangle((X, 140, X + pw - 1, 140 + ph - 1), outline=(150, 150, 140))
+            nf = sum(1 for n, _ in items if n == 'front'); nb = len(items) - nf
+            label = f'{nf} fronts' if nb == 0 else f'{nb} backs' if nf == 0 else f'{nf} fronts + {nb} backs'
+            d.text((X, 40), title, fill=(40, 50, 44), font=font); d.text((X, 88), label, fill=(90, 90, 80), font=fs)
+        d.text((pad, ph + 165), f'Sheet {w_mm / 10:g} x {h_mm / 10:g} cm, {margin} mm margin, 4 mm between cut lines '
+               f'(2 mm bleed each). Stickers 7.5 x 17 cm, nested.', fill=(90, 90, 80), font=fs)
+        sh.save(out)
+    return {k: (len(v) if k != 'mixed' else (len(v[0]), len(v[1]))) for k, v in res.items()}

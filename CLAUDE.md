@@ -18,3 +18,4 @@ Never draw or substitute a generic bottle.
 - Confirmed by the client: the labels are for the 1 L bottle, there is no barcode and no packer address.
 - Print PDFs of the back labels (design A, tree medallion): `python3 packaging/tools/back_river.py <slug> a --tree --olives '#8E9F4E' --print` writes `packaging/print/olife-back-<slug>-cmyk.pdf`. The four files for the printer are the front and back PDFs of eucalyptus and olive-grove in `packaging/print/`.
 - Vinyl yield (real die shapes nested, 4 mm between cuts, 15 mm roll margins): `python3 packaging/tools/vinyl_layout.py [roll_width_mm ...]` writes `packaging/print/olife-vinyl-<width>.png`.
+- Fixed vinyl sheet (the client's earlier job, 88 stickers of 4.2 × 12 cm, points to a ~50 × 100 cm sheet): `python3 -c "import sys; sys.path.insert(0,'packaging/tools'); import vinyl_layout as V; print(V.sheet(500, 1000, 5, 'packaging/print/olife-vinyl-sheet-50x100.png'))"`
