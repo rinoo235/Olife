@@ -66,3 +66,4 @@ The back sticker's slogan uses the same 3a lettering, set straight.
 
 ## Preview: tree under the slogan (not yet applied)
 `olife-front-tree-preview-eucalyptus.png` shows the OLife tree (ink, olive-green olives) in the empty space under "من أرضٍ مباركة", before/after, close-up and on the bottle. Source: `colorways/preview-eucalyptus-tree.svg`. The print PDFs do not include it yet.
+`olife-front-tree-for-star-preview-eucalyptus.png` shows the tree in place of the gold star above the footer (source `colorways/preview-eucalyptus-tree-star.svg`). Preview only.
