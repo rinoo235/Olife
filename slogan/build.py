@@ -2,7 +2,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 import uharfbuzz as hb
 from shape import Font
-F = '/tmp/claude-0/s/508573895010/scratchpad/fonts/'
+F = os.environ.get('FONTS', '/tmp/claude-0/s/508573895010/scratchpad/fonts/')
 OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
 INK, GOLD = '#2C3022', '#A68A56'
 HARAKAT = set(chr(c) for c in range(0x064B, 0x0653))
@@ -84,3 +84,19 @@ for y in (150, 505):
     body += f'<rect x="{W/2-4:.1f}" y="{y-3.5:.1f}" width="8" height="8" transform="rotate(45 {W/2:.1f} {y+0.5:.1f})" fill="{GOLD}"/>'
 svg('04-minimal-horizontal-emblem.svg', TITLE, 70, 80, body, [(rx, 150), (rx + rw, 505)])
 print('ok')
+
+# 3a-c Geometric Kufic hybrid at three tashkeel levels (marks in gold)
+LEVELS = [
+    ('03a-kufic-tashkeel-minimal.svg', 'من أرضٍ مباركة', 'لحياةٍ مباركة'),
+    ('03b-kufic-tashkeel-medium.svg', 'مِن أرضٍ مُبارَكةٍ', 'لِحياةٍ مُبارَكةٍ'),
+    ('03c-kufic-tashkeel-full.svg', 'مِنْ أَرْضٍ مُبَارَكَةٍ', 'لِحَيَاةٍ مُبَارَكَةٍ'),
+]
+for fname, t1, t2 in LEVELS:
+    a = Line(kufi, t1, 84, INK, GOLD)
+    b = Line(kufi, t2, 84, INK, GOLD)
+    gap = 110; total = a.w + gap + b.w; x0 = (1400 - total) / 2; base = 235
+    body = a.place(x0 + b.w + gap, base) + b.place(x0, base)
+    cx = x0 + b.w + gap / 2; cy = base - 26
+    body += f'<rect x="{cx-7:.1f}" y="{cy-7:.1f}" width="14" height="14" transform="rotate(45 {cx:.1f} {cy:.1f})" fill="{GOLD}"/>'
+    svg(fname, TITLE, 170, 150, body)
+print('variants ok')
