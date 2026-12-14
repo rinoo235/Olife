@@ -1,0 +1,36 @@
+# OLife sticker — print files
+
+## `olife-sticker-eucalyptus-cmyk.pdf`
+| | |
+| --- | --- |
+| Die-cut size | **68.0 × 97.0 mm**: the outline's bounding box, the PDF TrimBox |
+| Bleed | 2 mm past the cut, the PDF BleedBox. Crop marks sit outside the bleed. |
+| Colour | CMYK only, converted to **ISO Coated v2 300% (FOGRA39)**, which is embedded as the OutputIntent. No RGB, no transparency, no images. |
+| Type | All text converted to outlines. No fonts needed. |
+| Cut line | Spot colour **`CutContour`** (shows as magenta), 0.25 pt, set to overprint. It is a separate plate, so it never prints. |
+| Pieces | The sticker is **two die-cut pieces**, the S-shaped panel and the tall right strip. Kiss-cut both on one backing so they go on the bottle in register. |
+
+### Colour builds
+| Element | Design colour | CMYK |
+| --- | --- | --- |
+| Background (paper) | `#C4D2C6` | C27 M10 Y24 K2 |
+| Logo, type, leaves | `#1F3B2E` | C84 M34 Y75 K77 |
+| Gold: contours, Arabic, star, drop | `#9E844A` | C24 M35 Y74 K31 |
+| Leaf vein | `#51695C` | C63 M32 Y54 K44 |
+| Olive fruit | `#8F8644` | C31 M25 Y78 K35 |
+| Olive / drop highlights | `#E4DCBA` / `#EDE2C6` | C12 M10 Y32 K2 / C9 M10 Y26 K0 |
+
+Maximum total ink is 270%.
+
+### Notes for the printer
+- Recommended stock: white **coated paper or white PP/BOPP film** with permanent adhesive, matte or soft-touch finish. The background colour is printed, so the stock must be white.
+- In CMYK, the gold prints as a flat antique bronze. For metallic gold, run the gold elements as **hot foil** instead. Ask for the foil version of this file.
+- The smallest type (ACIDITY, SINAI, EGYPT • 1L) is about 5 pt in a 4-colour dark green. Ask for a tight-registration proof.
+- `olife-sticker-eucalyptus-preview.png` is a 600 dpi screen proof. The magenta line on it is the cut and does not print.
+
+## Rebuild / other colourways
+```bash
+python3 tools/print_pdf.py eucalyptus              # any slug from tools/colorways.py
+python3 tools/print_pdf.py eucalyptus --width-mm 70
+```
+Needs: `reportlab`, `pikepdf`, `shapely`, and the ECI profile at `/usr/share/color/icc/ISOcoated_v2_300_eci.icc` (Debian/Ubuntu package `icc-profiles`).

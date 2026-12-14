@@ -257,6 +257,12 @@ LEAVES = [leaf((617, 246), (632.5, 173), 7.6, 0.03),
 OLIVE_STEM = 'M651,224.5C659,222 668,223 674,228.5'
 OLIVE = dict(cx=671.5, cy=240.5, rx=21, ry=15.5, rot=20)
 
+DROP_HL = [('M502.5,379C499,387 499.5,397 505,403.5', .9, 2.4),     # (path, opacity, width)
+           ('M524.5,397C523.5,401 521,404 518,405.5', .75, 1.6)]
+def olive_hl(o):
+    return (f'M{o["cx"]-9},{o["cy"]-9.5}C{o["cx"]-3},{o["cy"]-13} {o["cx"]+8},{o["cy"]-12} '
+            f'{o["cx"]+13},{o["cy"]-5}')
+
 def logo_group(stroke_halo=False):
     g = []
     g.append(f'<path d="{poly_path(O_RING)}" fill="{C["ink"]}"/>')
@@ -271,14 +277,13 @@ def logo_group(stroke_halo=False):
     o = OLIVE
     g.append(f'<g transform="rotate({o["rot"]} {o["cx"]} {o["cy"]})">'
              f'<ellipse cx="{o["cx"]}" cy="{o["cy"]}" rx="{o["rx"]}" ry="{o["ry"]}" fill="url(#oliveGrad)"/>'
-             f'<path d="M{o["cx"]-9},{o["cy"]-9.5}C{o["cx"]-3},{o["cy"]-13} {o["cx"]+8},{o["cy"]-12} {o["cx"]+13},{o["cy"]-5}" '
+             f'<path d="{olive_hl(o)}" '
              f'fill="none" stroke="#F3EBCF" stroke-opacity=".85" stroke-width="2.2" stroke-linecap="round"/>'
              f'<circle cx="{o["cx"]+15}" cy="{o["cy"]+6}" r="1.2" fill="#F3EBCF" opacity=".7"/></g>')
     g.append(f'<path d="{poly_path(DROP)}" fill="url(#dropGrad)"/>')
-    g.append('<path d="M502.5,379C499,387 499.5,397 505,403.5" fill="none" stroke="#FBF3DC" '
-             'stroke-opacity=".9" stroke-width="2.4" stroke-linecap="round"/>')
-    g.append('<path d="M524.5,397C523.5,401 521,404 518,405.5" fill="none" stroke="#FBF3DC" '
-             'stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round"/>')
+    for d, op, w in DROP_HL:
+        g.append(f'<path d="{d}" fill="none" stroke="#FBF3DC" stroke-opacity="{op}" '
+                 f'stroke-width="{w}" stroke-linecap="round"/>')
     return '\n'.join(g)
 
 # ------------------------------------------------------------------ typography on the label
@@ -423,7 +428,8 @@ logo_only = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="{lx0} {ly0} {lw
 </svg>
 '''
 
-for name, svg in [('olife-label.svg', presentation), ('olife-label-print.svg', print_art),
-                  ('olife-logo.svg', logo_only)]:
-    open(os.path.join(ROOT, name), 'w').write(svg)
-    print('wrote', name, f'{len(svg)/1024:.0f} KB')
+if __name__ == '__main__':
+    for name, svg in [('olife-label.svg', presentation), ('olife-label-print.svg', print_art),
+                      ('olife-logo.svg', logo_only)]:
+        open(os.path.join(ROOT, name), 'w').write(svg)
+        print('wrote', name, f'{len(svg)/1024:.0f} KB')

@@ -10,3 +10,4 @@ Never draw or substitute a generic bottle.
 - To move or resize the label on the bottle, change `TOP_Y` and `FILL` in `bottle.py`.
 - To put any colourway on the bottle, run `python3 packaging/tools/bottle.py packaging/colorways/<slug>.svg <out.png>`.
 - To compare several colourways flat and on the bottle, run `python3 packaging/tools/compare.py <slug> <slug> …`.
+- To make a print-ready CMYK sticker PDF of a colourway, run `python3 packaging/tools/print_pdf.py <slug>`. It writes to `packaging/print/`, and its README there lists the specs.

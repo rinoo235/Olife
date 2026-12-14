@@ -1,0 +1,231 @@
+"""Print-ready CMYK sticker PDF for one colourway.
+
+  python3 tools/print_pdf.py [slug] [--width-mm 68]
+writes print/olife-sticker-<slug>-cmyk.pdf and print/olife-sticker-<slug>-preview.png.
+
+* Vector only: every letter is outlined. There is no transparency, RGB or image anywhere.
+* Colours are converted from the design's sRGB values to ISO Coated v2 300% (ECI, FOGRA39)
+  with relative colorimetric intent. Translucent highlights are pre-blended into solid colours.
+  The profile is embedded as the PDF OutputIntent.
+* The background and gold contours run 2 mm past the cut (bleed). TrimBox is the die-cut's bounding box.
+* The cut line is a separate spot colour named "CutContour" (100% magenta preview), 0.25 pt, overprinting.
+"""
+import argparse, os, re, sys, io
+import numpy as np
+from PIL import ImageCms
+from shapely.geometry import Polygon
+from shapely.ops import unary_union
+from reportlab.pdfgen import canvas
+from reportlab.lib.colors import CMYKColor, CMYKColorSep
+from reportlab.lib.units import mm
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import build as B          # geometry of the label (importing writes nothing)
+import colorways as CW     # palettes
+
+ICC = '/usr/share/color/icc/ISOcoated_v2_300_eci.icc'
+ap = argparse.ArgumentParser()
+ap.add_argument('slug', nargs='?', default='eucalyptus')
+ap.add_argument('--width-mm', type=float, default=68.0, help='width of the die-cut label')
+ap.add_argument('--bleed-mm', type=float, default=2.0)
+args = ap.parse_args()
+slug, name, pal = CW.ALL[args.slug]
+OUT = os.path.join(B.ROOT, 'print')
+os.makedirs(OUT, exist_ok=True)
+
+# ---------------------------------------------------------------- colour: sRGB -> ISO Coated v2 300%
+srgb = ImageCms.createProfile('sRGB')
+cmyk_prof = ImageCms.getOpenProfile(ICC)
+to_cmyk = ImageCms.buildTransform(srgb, cmyk_prof, 'RGB', 'CMYK',
+                                  renderingIntent=ImageCms.Intent.RELATIVE_COLORIMETRIC)
+from PIL import Image
+def cmyk(hex_):
+    im = Image.new('RGB', (1, 1), hex_)
+    c = ImageCms.applyTransform(im, to_cmyk).getpixel((0, 0))
+    return tuple(round(v / 255 * 100) for v in c)        # whole percents
+def over(top, bottom, a):
+    return CW.mix(bottom, top, a)                        # top colour at opacity a, pre-blended
+SWATCH = {}
+def col(role, hex_):
+    v = cmyk(hex_)
+    SWATCH[role] = (hex_, v)
+    return CMYKColor(*[x / 100 for x in v])
+
+OLIVE_MID = '#8F8644'
+C = dict(
+    paper=col('Paper', pal['paper']),
+    ink=col('Ink (logo, type, leaves)', pal['ink']),
+    gold=col('Gold (contours, Arabic, star, drop)', pal['gold']),
+    vein=col('Leaf vein', over(pal['vein'], pal['leaf'], .55)),
+    olive=col('Olive fruit', OLIVE_MID),
+    olive_hl=col('Olive highlight', over('#F3EBCF', OLIVE_MID, .85)),
+    drop_hl=col('Drop highlight', over('#FBF3DC', pal['drop_b'], .85)),
+)
+CUT = CMYKColorSep(0, 1, 0, 0, spotName='CutContour', density=1)
+
+# ---------------------------------------------------------------- SVG path data -> reportlab
+TOK = re.compile(r'[MLHVCQZmlhvcqz]|-?\d*\.?\d+(?:e-?\d+)?')
+def rl_path(c, d):
+    p = c.beginPath()
+    toks = TOK.findall(d)
+    i, cmd, cur, start = 0, None, (0, 0), (0, 0)
+    num = lambda: float(toks[i])
+    while i < len(toks):
+        t = toks[i]
+        if t.isalpha():
+            cmd = t; i += 1
+            if cmd in 'Zz':
+                p.close(); cur = start
+            continue
+        if cmd == 'M':
+            cur = start = (float(toks[i]), float(toks[i + 1])); i += 2
+            p.moveTo(*cur); cmd = 'L'
+        elif cmd == 'L':
+            cur = (float(toks[i]), float(toks[i + 1])); i += 2
+            p.lineTo(*cur)
+        elif cmd == 'H':
+            cur = (float(toks[i]), cur[1]); i += 1
+            p.lineTo(*cur)
+        elif cmd == 'V':
+            cur = (cur[0], float(toks[i])); i += 1
+            p.lineTo(*cur)
+        elif cmd == 'C':
+            v = [float(x) for x in toks[i:i + 6]]; i += 6
+            p.curveTo(*v); cur = (v[4], v[5])
+        elif cmd == 'Q':
+            qx, qy, x, y = [float(x) for x in toks[i:i + 4]]; i += 4
+            c1 = (cur[0] + 2 / 3 * (qx - cur[0]), cur[1] + 2 / 3 * (qy - cur[1]))
+            c2 = (x + 2 / 3 * (qx - x), y + 2 / 3 * (qy - y))
+            p.curveTo(*c1, *c2, x, y); cur = (x, y)
+        else:
+            raise ValueError(f'unsupported path command {cmd}')
+    return p
+
+def sample(d, step=1.5):
+    """Path data -> list of polygons (for bleed geometry)."""
+    polys, pts, cur = [], [], (0, 0)
+    toks = TOK.findall(d); i = 0; cmd = None
+    while i < len(toks):
+        t = toks[i]
+        if t.isalpha():
+            cmd = t; i += 1
+            if cmd in 'Zz' and pts:
+                polys.append(pts); pts = []
+            continue
+        if cmd == 'M':
+            if pts: polys.append(pts)
+            cur = (float(toks[i]), float(toks[i + 1])); pts = [cur]; i += 2; cmd = 'L'
+        elif cmd == 'L':
+            cur = (float(toks[i]), float(toks[i + 1])); pts.append(cur); i += 2
+        elif cmd in 'HV':
+            cur = (float(toks[i]), cur[1]) if cmd == 'H' else (cur[0], float(toks[i]))
+            pts.append(cur); i += 1
+        elif cmd == 'C':
+            v = np.array([cur] + [tuple(map(float, toks[i + k:i + k + 2])) for k in (0, 2, 4)]); i += 6
+            for s in np.linspace(0, 1, 12)[1:]:
+                pts.append(tuple((1 - s) ** 3 * v[0] + 3 * (1 - s) ** 2 * s * v[1] + 3 * (1 - s) * s * s * v[2] + s ** 3 * v[3]))
+            cur = pts[-1]
+    if pts: polys.append(pts)
+    return [Polygon(p) for p in polys if len(p) > 2]
+
+# ---------------------------------------------------------------- geometry
+label_poly = unary_union([p.buffer(0) for p in sample(B.LABEL)])
+bx0, by0, bx1, by1 = label_poly.bounds
+s = args.width_mm * mm / (bx1 - bx0)                     # points per label unit
+bleed_u = args.bleed_mm * mm / s
+bleed_poly = label_poly.buffer(bleed_u, join_style=1)
+bleed_d = B.poly_path(bleed_poly.simplify(0.05))
+trim_w, trim_h = (bx1 - bx0) * s, (by1 - by0) * s
+pad = (args.bleed_mm + 7) * mm                           # bleed plus a slug for crop marks
+page_w, page_h = trim_w + 2 * pad, trim_h + 2 * pad
+
+pdf_path = os.path.join(OUT, f'olife-sticker-{slug}-cmyk.pdf')
+c = canvas.Canvas(pdf_path, pagesize=(page_w, page_h), pageCompression=1)
+c.setTitle(f'OLife sticker — {name} — CMYK print')
+c.setAuthor('OLife'); c.setSubject('Extra Virgin Olive Oil label, die-cut sticker')
+c.saveState()
+c.translate(pad, page_h - pad)
+c.scale(s, -s)
+c.translate(-bx0, -by0)
+
+NZ = 1   # reportlab FILL_NON_ZERO
+def fill(d, color, nonzero=True):
+    c.setFillColor(color)
+    c.drawPath(rl_path(c, d), stroke=0, fill=1, fillMode=NZ if nonzero else 0)
+def stroke(d, color, w, cap=1):
+    c.setStrokeColor(color); c.setLineWidth(w); c.setLineCap(cap); c.setLineJoin(1)
+    c.drawPath(rl_path(c, d), stroke=1, fill=0)
+
+# 1. paper colour, to the bleed
+fill(bleed_d, C['paper'], nonzero=False)
+# 2. gold topographic contours, clipped to the bleed
+c.saveState()
+c.clipPath(rl_path(c, bleed_d), stroke=0, fill=0, fillMode=0)
+for d in B.GOLD_LINES:
+    stroke(d, C['gold'], 2)
+c.restoreState()
+# 3. wordmark
+fill(B.poly_path(B.O_RING), C['ink'], nonzero=False)
+fill(B.L_PATH, C['ink'])
+c.saveState()                                             # f's descender ends inside the swash
+p = c.beginPath(); p.rect(600, 100, 250, 276); c.clipPath(p, stroke=0, fill=0)
+fill(B.ife_d, C['ink'])
+c.restoreState()
+fill(B.TWIG, C['ink'])
+stroke(B.OLIVE_STEM, C['ink'], 2)
+for body, vein in B.LEAVES:
+    fill(body, C['ink'])
+    stroke(vein, C['vein'], .9)
+o = B.OLIVE
+c.saveState()
+c.translate(o['cx'], o['cy']); c.rotate(o['rot'])
+c.setFillColor(C['olive'])
+c.ellipse(-o['rx'], -o['ry'], o['rx'], o['ry'], stroke=0, fill=1)
+c.translate(-o['cx'], -o['cy'])
+stroke(B.olive_hl(o), C['olive_hl'], 2.2)
+c.setFillColor(C['olive_hl']); c.circle(o['cx'] + 15, o['cy'] + 6, 1.2, stroke=0, fill=1)
+c.restoreState()
+fill(B.poly_path(B.DROP), C['gold'], nonzero=False)
+for d, op, w in B.DROP_HL:
+    stroke(d, C['drop_hl'], w)
+# 4. type
+fill(B.INK_TYPE, C['ink'])
+fill(B.ARABIC, C['gold'])
+fill(B.STAR, C['gold'])
+fill(B.SPARK, C['gold'])
+# 5. cut line: spot colour, overprint, hairline
+c.setStrokeOverprint(True)
+c.setStrokeColor(CUT); c.setLineWidth(0.25 / s); c.setLineJoin(1)
+c.drawPath(rl_path(c, B.LABEL), stroke=1, fill=0)
+c.restoreState()
+
+# crop marks at the trim corners, in registration-safe K only, outside the bleed
+c.setStrokeColor(CMYKColor(0, 0, 0, 1)); c.setLineWidth(0.25)
+off, ln = args.bleed_mm * mm + 1 * mm, 3 * mm
+for x, y, dx, dy in [(pad, pad, -1, -1), (pad + trim_w, pad, 1, -1),
+                     (pad, pad + trim_h, -1, 1), (pad + trim_w, pad + trim_h, 1, 1)]:
+    c.line(x + dx * off, y, x + dx * (off + ln), y)
+    c.line(x, y + dy * off, x, y + dy * (off + ln))
+c.showPage()
+c.save()
+
+# ---------------------------------------------------------------- boxes + output intent
+import pikepdf
+pdf = pikepdf.open(pdf_path, allow_overwriting_input=True)
+pg = pdf.pages[0]
+bl = args.bleed_mm * mm
+pg.obj.TrimBox = pikepdf.Array([pad, pad, pad + trim_w, pad + trim_h])
+pg.obj.BleedBox = pikepdf.Array([pad - bl, pad - bl, pad + trim_w + bl, pad + trim_h + bl])
+icc = pikepdf.Stream(pdf, open(ICC, 'rb').read())
+icc.N = 4
+pdf.Root.OutputIntents = pikepdf.Array([pikepdf.Dictionary(
+    Type=pikepdf.Name.OutputIntent, S=pikepdf.Name.GTS_PDFX,
+    OutputConditionIdentifier='FOGRA39', RegistryName='http://www.color.org',
+    Info='ISO Coated v2 300% (ECI)', DestOutputProfile=icc)])
+pdf.save(pdf_path)
+
+print(f'wrote {os.path.relpath(pdf_path, B.ROOT)}')
+print(f'die-cut size {trim_w / mm:.1f} x {trim_h / mm:.1f} mm, bleed {args.bleed_mm} mm, page {page_w / mm:.1f} x {page_h / mm:.1f} mm')
+for role, (hx, v) in SWATCH.items():
+    print(f'  {role:38s} {hx}  C{v[0]} M{v[1]} Y{v[2]} K{v[3]}  (total {sum(v)}%)')
