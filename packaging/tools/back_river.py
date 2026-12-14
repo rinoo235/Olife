@@ -250,8 +250,8 @@ def tree_medallion(art, c, R):
     art.el.append(f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{R}" fill="{PAPER}"/>')
     art.el.append(f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{R - 6}" fill="none" stroke="url(#goldFoil)" stroke-width="2.4"/>')
     th = R * 1.4
-    art.el.append(tree_art.svg(dict(dark=INK, leaf=GOLD, olive=OLIVE_GOLD or tree_art.OLIVE, hl=PAPER, carve=PAPER,
-                                    ground=GOLD), cx - tree_art.W * th / tree_art.H / 2, cy - th / 2 - 2, th, 'medal-tree'))
+    art.el.append(tree_art.svg(dict(dark=INK, leaf=INK, olive=OLIVE_GOLD or tree_art.OLIVE, hl=PAPER, carve=PAPER,
+                                    ground=INK), cx - tree_art.W * th / tree_art.H / 2, cy - th / 2 - 2, th, 'medal-tree'))
     return disc
 
 def medallion(art, c, r, h):

@@ -14,11 +14,14 @@ import tree_art
 INK, CREAM, GOLD, OLIVE, PAPER, DARKBG = '#1F3B2E', '#EFE5CF', '#9E844A', '#8E9F4E', '#C4D2C6', '#3D4127'
 GOLD_LT = '#CDAE6A'                                    # the Olive Grove gold, for dark grounds
 VARIANTS = [  # name, palette, ground colour the carved lines show (transparent files: the card colour they go on)
+    ('main', dict(dark=INK, leaf=INK, olive=OLIVE, hl=PAPER, carve=PAPER, ground=INK), PAPER),   # on the labels
+    ('main-cream', dict(dark=INK, leaf=INK, olive=OLIVE, hl='#F4EFE3', carve='#F4EFE3', ground=INK), '#F4EFE3'),
     ('sticker', dict(dark=INK, leaf=GOLD, olive=OLIVE, hl=PAPER, carve=PAPER, ground=GOLD), PAPER),
     ('sticker-cream', dict(dark=INK, leaf=GOLD, olive=OLIVE, hl=CREAM, carve=CREAM, ground=GOLD), '#F4EFE3'),
     ('sticker-dark', dict(dark=CREAM, leaf=GOLD_LT, olive=OLIVE, hl=DARKBG, carve=DARKBG, ground=GOLD_LT), DARKBG),
     ('green-leaves', dict(dark=INK, leaf=OLIVE, olive=GOLD, hl=PAPER, carve=PAPER, ground=GOLD), PAPER),
     ('ink', dict(dark=INK, leaf=INK, olive=INK, hl=PAPER, carve=PAPER, ground=INK), PAPER),
+    ('main-dark', dict(dark=CREAM, leaf=CREAM, olive=OLIVE, hl=DARKBG, carve=DARKBG, ground=CREAM), DARKBG),
     ('gold', dict(dark=GOLD, leaf=GOLD, olive=GOLD, hl='#F4EFE3', carve='#F4EFE3', ground=GOLD), '#F4EFE3'),
 ]
 w, h = tree_art.W, tree_art.H
@@ -43,7 +46,8 @@ for name, pal, _ in VARIANTS:
 from PIL import Image, ImageDraw, ImageFont
 tiles = [(n, bg) for n, _, bg in VARIANTS]
 S = 520
-sheet = Image.new('RGB', (S * 3 + 80, S * 2 + 120), (27, 38, 32))
+rows = (len(tiles) + 2) // 3
+sheet = Image.new('RGB', (S * 3 + 80, rows * (S + 40) + 40), (27, 38, 32))
 font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 26)
 d = ImageDraw.Draw(sheet)
 for i, (name, bg) in enumerate(tiles):

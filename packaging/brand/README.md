@@ -2,9 +2,8 @@
 
 The OLife olive tree is the client's own tree from their logo artwork (`reference/olife-logo-options.pdf`, page 1,
 "Black on ivory"). `tools/extract_tree.py` takes it out of the PDF as vector and splits it into colour layers
-(`tools/tree.json`); `tools/tree_art.py` paints it in any palette. In the sticker's colours: the trunk, branches and
-dark leaves in ink `#1F3B2E`, the light leaves and the ground lines in gold `#9E844A`, the olives in olive green
-`#8E9F4E`, and the carved lines in the label's ground colour.
+(`tools/tree.json`); `tools/tree_art.py` paints it in any palette. On the labels it is all in ink `#1F3B2E` (trunk,
+branches, leaves, ground lines) with olive-green `#8E9F4E` olives, and the carved lines in the label's ground colour.
 
 It is used on the front sticker (in place of the old gold star), in the back label's medallion, and in these files.
 
@@ -13,7 +12,9 @@ Rebuild: `python3 tools/extract_tree.py && python3 tools/brand_tree.py`, then re
 
 | File | Use |
 | --- | --- |
-| `olife-tree-sticker` | Main version, as on the sticker: ink, gold leaves, olive-green olives; on the sage label colour |
+| `olife-tree-main` | **Main version, as on the front and back stickers**: all ink `#1F3B2E` (trunk, leaves, ground) with olive-green `#8E9F4E` olives; on the sage label colour |
+| `olife-tree-main-cream`, `olife-tree-main-dark` | The main version on cream, and in cream on dark grounds |
+| `olife-tree-sticker` | Alternative: ink with gold leaves and ground, olive-green olives |
 | `olife-tree-sticker-cream` | The same on cream or white grounds |
 | `olife-tree-sticker-dark` | On dark grounds (Olive Grove): cream trunk, light gold leaves |
 | `olife-tree-green-leaves` | Alternative: olive-green leaves with gold olives |

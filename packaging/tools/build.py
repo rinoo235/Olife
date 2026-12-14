@@ -380,7 +380,7 @@ STAR = star(596, 1124, 20.5, 27, 3.9)
 SPARK = ''.join(star(596 + 5.5 * dx, 1124 + 5.5 * dy, 2.2, 2.2, 0.7) for dx, dy in ((1, 1), (1, -1), (-1, 1), (-1, -1)))
 
 # the OLife tree (from the client's logo artwork, tools/extract_tree.py) replaces the star above the footer,
-# painted in the sticker's colours: ink trunk and dark leaves, gold leaves and ground, olive-green olives
+# painted all in ink (trunk, leaves, ground) with olive-green olives
 import tree_art
 TREE_CX, TREE_TOP, TREE_H = 596, 1070, 86
 TREE_OLIVE = tree_art.OLIVE
@@ -430,7 +430,7 @@ def label_art(gold_fill='url(#goldFoil)', line_fill='url(#goldLine)'):
     <path d="{INK_TYPE}"/>
     <path d="{ARABIC_INK}"/>
   </g>
-  {tree_art.svg(dict(dark=C['ink'], leaf=C['gold'], olive=TREE_OLIVE, hl=C['paper'], carve=C['paper'], ground=C['gold']), TREE_X, TREE_TOP, TREE_H)}
+  {tree_art.svg(dict(dark=C['ink'], leaf=C['ink'], olive=TREE_OLIVE, hl=C['paper'], carve=C['paper'], ground=C['ink']), TREE_X, TREE_TOP, TREE_H)}
   <g id="gold-foil" fill="{gold_fill}">
     <path d="{ARABIC_GOLD}"/>
   </g>'''

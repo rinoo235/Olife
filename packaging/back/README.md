@@ -75,7 +75,7 @@ python3 tools/back_river.py eucalyptus        # all four + sheet; add a b c d to
 ## Variant: A with the OLife tree
 `olife-back-a-tree-vs-drop-eucalyptus.png` shows two versions of design A side by side: the foil oil drop, and the olive tree from the client's earlier label. In the tree version, the tree sits on its own round piece in the pool: paper ground, a foil ring, and the tree in ink.
 
-The tree is the client's own tree from their logo artwork (`reference/olife-logo-options.pdf`), taken out as vector by `tools/extract_tree.py` and painted in the sticker's colours by `tools/tree_art.py`.
+The tree is the client's own tree from their logo artwork (`reference/olife-logo-options.pdf`), taken out as vector by `tools/extract_tree.py` and painted by `tools/tree_art.py` all in ink with olive-green #8E9F4E olives.
 
 ```bash
 python3 tools/back_river.py eucalyptus a --tree   # writes river-a-eucalyptus-tree.svg/png
