@@ -1,6 +1,9 @@
 """Product shot: the OLife label applied to the client's own 1 L square (Marasca) bottle.
 
   python3 tools/build.py && python3 tools/bottle.py [label.svg] [out.png]
+  python3 tools/bottle.py sticker.png out.png --width-mm 75 --height-mm 170
+      (a cut sticker PNG from print_pdf.py --cut-png, placed at true size; edges wider than
+       the flat face wrap round the bottle's rounded corners)
 writes olife-bottle.png from reference/bottle-marasca-1l.png. Pass a colourway SVG
 (e.g. colorways/sage-mist.svg) and an output path to put another colourway on the bottle.
 
@@ -24,19 +27,51 @@ def render(svg_path, png_path, scale, transparent=False):
     subprocess.run(args + (['1'] if transparent else []), check=True, env=env)
 
 # ---------------------------------------------------------------- 1. flat die-cut label, transparent
-LABEL_SVG = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'olife-label.svg')
-OUT_PNG = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, 'olife-bottle.png')
-svg = open(LABEL_SVG).read()
-svg = re.sub(r'<rect width="\d+" height="\d+" fill="(url\(#boardGrad\)|#000)"[^>]*/>\n', '', svg)
-svg = svg.replace(' filter="url(#dieShadow)"', '')
+import argparse
+ap = argparse.ArgumentParser()
+ap.add_argument('label', nargs='?', default=os.path.join(ROOT, 'olife-label.svg'))
+ap.add_argument('out', nargs='?', default=os.path.join(ROOT, 'olife-bottle.png'))
+ap.add_argument('--width-mm', type=float, help='true sticker width (with a PNG sticker)')
+ap.add_argument('--height-mm', type=float, help='true sticker height (with a PNG sticker)')
+ap.add_argument('--top-y', type=float, help='top of the sticker on the photo (photo pixels)')
+args = ap.parse_args()
+LABEL_SVG, OUT_PNG = args.label, args.out
+BOTTLE_MM = 76.0                                  # 1 L Marasca: ~76 mm across, corners included
+CORNER_MM = 8.0                                   # radius of its rounded vertical edges
+svg = open(LABEL_SVG).read() if LABEL_SVG.endswith('.svg') else None
 LX, LY, LW, LH = 150, 108, 796, 1128            # label bounding box (+ margin) in label units
-svg = re.sub(r'viewBox="[^"]+" width="\d+" height="\d+"',
-             f'viewBox="{LX} {LY} {LW} {LH}" width="{LW}" height="{LH}"', svg, count=1)
-flat_svg = os.path.join(TMP, 'label-cut.svg')
-open(flat_svg, 'w').write(svg)
-flat_png = os.path.join(TMP, 'label-cut.png')
-render(flat_svg, flat_png, 2, transparent=True)
+if svg is not None:
+    svg = re.sub(r'<rect width="\d+" height="\d+" fill="(url\(#boardGrad\)|#000)"[^>]*/>\n', '', svg)
+    svg = svg.replace(' filter="url(#dieShadow)"', '')
+    svg = re.sub(r'viewBox="[^"]+" width="\d+" height="\d+"',
+                 f'viewBox="{LX} {LY} {LW} {LH}" width="{LW}" height="{LH}"', svg, count=1)
+    flat_svg = os.path.join(TMP, 'label-cut.svg')
+    open(flat_svg, 'w').write(svg)
+    flat_png = os.path.join(TMP, 'label-cut.png')
+    render(flat_svg, flat_png, 2, transparent=True)
+else:
+    flat_png = LABEL_SVG
 label = cv2.imread(flat_png, cv2.IMREAD_UNCHANGED).astype(np.float32)   # BGRA
+
+TRUE_SIZE = bool(args.width_mm and args.height_mm)
+if TRUE_SIZE:
+    # wrap: flat across the face, then round the corners (seen side-on, with falloff)
+    W_MM = args.width_mm
+    a = BOTTLE_MM / 2 - CORNER_MM                  # half-width of the flat face
+    over = max(W_MM / 2 - a, 0)
+    vis_half = a + CORNER_MM * np.sin(min(over / CORNER_MM, np.pi / 2))
+    lh_, lw_ = label.shape[:2]
+    ow = int(round(lw_ * 2 * vis_half / W_MM))
+    xv = (np.arange(ow) + 0.5) / ow * 2 * vis_half - vis_half          # visible mm from centre
+    ax = np.abs(xv)
+    th = np.arcsin(np.clip((ax - a) / CORNER_MM, 0, 1))
+    arc = np.where(ax <= a, ax, a + CORNER_MM * th) * np.sign(xv)
+    mx = ((arc + W_MM / 2) / W_MM * lw_ - 0.5).astype(np.float32)
+    map_x = np.tile(mx, (lh_, 1))
+    map_y = np.tile(np.arange(lh_, dtype=np.float32)[:, None], (1, ow))
+    label = cv2.remap(label, map_x, map_y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+    turn = (0.55 + 0.45 * np.cos(th)).astype(np.float32)               # corners turn from the light
+    label[..., :3] *= turn[None, :, None]
 
 # ---------------------------------------------------------------- 2. clean the photo (remove price sticker)
 photo = cv2.imread(PHOTO)
@@ -68,9 +103,12 @@ perp = np.array([axis[1], -axis[0]])
 
 TOP_Y = 790                                        # top of the label on the photo
 FILL = 0.86                                        # label width / visible bottle width
+if TRUE_SIZE:
+    FILL = 2 * vis_half / BOTTLE_MM
+    TOP_Y = args.top_y or 712                      # centred on the straight part of the body
 cx_t, bw_t = bottle_at(TOP_Y)
 w_top = FILL * bw_t
-height = w_top * LH / LW
+height = (args.height_mm * bw_t / BOTTLE_MM) if TRUE_SIZE else w_top * LH / LW
 ct = np.array([cx_t, TOP_Y])
 cb = ct + axis * height
 cx_b, bw_b = bottle_at(cb[1])

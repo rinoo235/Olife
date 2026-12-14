@@ -1,6 +1,6 @@
 """Print-ready CMYK sticker PDF for one colourway.
 
-  python3 tools/print_pdf.py [slug] [--width-mm 75] [--height-mm 200]
+  python3 tools/print_pdf.py [slug] [--width-mm 75] [--height-mm 170]
 writes print/olife-sticker-<slug>-cmyk.pdf (send this to the printer) and
 print/olife-sticker-<slug>-proof.png: how the sticker looks once cut (no cut line, no bleed).
 
@@ -32,8 +32,9 @@ ICC = '/usr/share/color/icc/ISOcoated_v2_300_eci.icc'
 ap = argparse.ArgumentParser()
 ap.add_argument('slug', nargs='?', default='eucalyptus')
 ap.add_argument('--width-mm', type=float, default=75.0, help='width of the die-cut label')
-ap.add_argument('--height-mm', type=float, default=200.0, help='height of the die-cut label (0 = keep proportions)')
+ap.add_argument('--height-mm', type=float, default=170.0, help='height of the die-cut label (0 = keep proportions)')
 ap.add_argument('--bleed-mm', type=float, default=2.0)
+ap.add_argument('--cut-png', help='also write the cut sticker as a transparent PNG (for bottle mockups)')
 args = ap.parse_args()
 slug, name, pal = CW.ALL[args.slug]
 OUT = os.path.join(B.ROOT, 'print')
@@ -268,6 +269,9 @@ proof = Image.new('RGB', im.size, 'white')
 proof.paste(im, (0, 0), mask)
 proof = proof.crop((int(pad * k) - 40, int(pad * k) - 40, int((pad + trim_w) * k) + 40, int((pad + trim_h) * k) + 40))
 proof.save(os.path.join(OUT, f'olife-sticker-{slug}-proof.png'))
+if args.cut_png:
+    cut = im.copy(); cut.putalpha(mask)
+    cut.crop((int(pad * k), int(pad * k), int((pad + trim_w) * k), int((pad + trim_h) * k))).save(args.cut_png)
 
 print(f'wrote {os.path.relpath(pdf_path, B.ROOT)} and the proof PNG')
 print(f'die-cut size {trim_w / mm:.1f} x {trim_h / mm:.1f} mm, bleed {args.bleed_mm} mm, page {page_w / mm:.1f} x {page_h / mm:.1f} mm')

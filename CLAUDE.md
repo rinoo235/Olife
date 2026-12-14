@@ -11,3 +11,4 @@ Never draw or substitute a generic bottle.
 - To put any colourway on the bottle, run `python3 packaging/tools/bottle.py packaging/colorways/<slug>.svg <out.png>`.
 - To compare several colourways flat and on the bottle, run `python3 packaging/tools/compare.py <slug> <slug> …`.
 - To make a print-ready CMYK sticker PDF of a colourway, run `python3 packaging/tools/print_pdf.py <slug>`. It writes to `packaging/print/`, and its README there lists the specs.
+- To show the print sticker on the bottle at true size, run `python3 packaging/tools/print_pdf.py <slug> --cut-png /tmp/cut.png` then `python3 packaging/tools/bottle.py /tmp/cut.png <out.png> --width-mm 75 --height-mm 170`. It assumes the bottle is 76 mm wide with 8 mm corner radius; edges past the flat face wrap round the corners.
