@@ -55,7 +55,6 @@ SUBHEAD = ['Early Harvest', 'North Sinai', 'Egypt']
 NET_EN, NET_AR = '1 L', '١ لتر'                     # the client's facts sheet says 500 ml; the bottle here is 1 L
 R_POOL = 84
 DETAILS = [
-    ('OUR MOTTO', 'شعارنا', 'From a blessed land, for a blessed life.', 'من أرض مباركة لحياة مباركة', False),
     ('ACIDITY', 'الحموضة', 'Less than 0.8%, as oleic acid.', 'أقل من ٠٫٨٪ محسوبة كحمض الأوليك', False),
     ('STORAGE', 'طريقة الحفظ', 'Store in a cool, dry place away from light and direct sunlight. Close tightly after use.',
      'يحفظ في مكان بارد وجاف بعيداً عن الضوء وأشعة الشمس المباشرة، يُغلق جيداً بعد الاستعمال', False),
@@ -381,6 +380,23 @@ def details(art, x0, x1, y, items):
         y = fl.y - 10 + 12
     return y
 
+def slogan(art, x0, x1, y):
+    """The brand slogan in Arabic only, set like the front sticker's tagline: Noto Sans Arabic 400 in gold foil,
+    with the same open word spacing; right-aligned at the top of the column."""
+    size = 30
+    words = B.TAGLINE.count(' ')
+    width = lambda sz: B.arabic.advance(B.TAGLINE, sz) + words * B.TAG_SPACE * sz
+    size = min(size, size * (x1 - x0) / width(size))
+    w = width(size)
+    y += 36
+    line = np.stack([np.linspace(x1 - w, x1, 50), np.full(50, y)], 1)
+    art.gold.append(B.arabic.on_curve(B.TAGLINE, line, size, word_space=B.TAG_SPACE))
+    y += 22                                            # a short foil hairline with a diamond, as in the header
+    L = 120
+    art.el.append(f'<path d="M{f(x1 - L)},{f(y)}H{f(x1)}" stroke="{GOLD}" stroke-width="1.1"/>'
+                  f'<path d="M{f(x1 - L / 2)},{f(y - 5)}l5,5l-5,5l-5,-5Z" fill="{GOLD}"/>')
+    return y + 14
+
 def facts_row(art, x0, x1, y):
     """Net volume and harvest season, side by side, as on the client's label."""
     y += 16
@@ -467,6 +483,7 @@ def press(art, excl, nut_side, floor=0, split=330, gap=24):
     yn = col_top(excl, n0, n1, floor) + 10
     yd = col_top(excl, d0, d1, floor) + 2
     yn = nutrition(art, n0, n1, yn)
+    yd = slogan(art, d0, d1, yd)
     yd = details(art, d0, d1, yd, DETAILS)
     yd = facts_row(art, d0, d1, yd)
     yd = dates(art, d0, d1, yd + 12)

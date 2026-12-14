@@ -103,7 +103,7 @@ Wording pass:
 - **Story:** EN "From the blessed land of North Sinai: early-harvest olives, pressed into a fresh, fruity extra virgin olive oil." / AR "من أرض شمال سيناء المباركة، زيت زيتون بكر ممتاز من حصاد مبكر بنكهة طازجة غنية".
 - **Acidity:** "Less than 0.8%, as oleic acid." / "أقل من ٠٫٨٪ محسوبة كحمض الأوليك". Free acidity is measured as oleic acid. The front shows the same: ACIDITY < 0.8%.
 - **Client changes:**
-  - The slogan "From a blessed land, for a blessed life." / "من أرض مباركة لحياة مباركة" replaces Ingredients, under the heading OUR MOTTO / شعارنا.
+  - The slogan "من أرض مباركة لحياة مباركة" replaces Ingredients. It is in Arabic only, with no heading, set like the front's tagline: Noto Sans Arabic 400 in gold foil with the same word spacing, plus a short foil hairline with a diamond.
   - Origin reads "Land of Sinai, Egypt. Harvested and packed by OLife." / "أرض سيناء، مصر، حصاد وتعبئة أو لايف".
   - The date box is now BOTTLING DATE / تاريخ التعبئة, with "Consume within 18 months of bottling."
 - **Origin:** "مصر، إنتاج وتعبئة أو لايف". Net volume / harvest season, and "Consume within 18 months of production." / "يُستهلك خلال ١٨ شهراً من الإنتاج".
