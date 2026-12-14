@@ -120,3 +120,4 @@ python3 tools/back_river.py eucalyptus a --tree --olives '#8E9F4E'
 
 - With the longer Arabic story, option C (The Wadi) no longer fits its story piece; A, the chosen design, fits.
 - **Quality analysis** (replaces the acidity entry): acidity < 0.8% (as oleic acid), peroxide value (meq O₂/kg) and polyphenols (mg/kg). The peroxide and polyphenol figures show "??" on a yellow highlight until the client sends the lab results; set them in `QUALITY` in `tools/back_river.py` and mark the row `True` to drop the highlight.
+- **Lab figures:** Agri-Lab certificate A 7590/2026 (`reference/agri-lab-coa-a7590-2026.jpg`, approved 6-12-2026): acid value 0.76 g/100g (label keeps "< 0.8%"), peroxide 3.35 meq O₂/kg (on the label). Polyphenols were not in that test and stay highlighted until measured. These are batch figures: update them per batch.
