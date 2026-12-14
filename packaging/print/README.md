@@ -63,3 +63,6 @@ The front slogan "من أرض مباركة لحياة مباركة" is set in ca
 - **Curve:** it follows the same rising curve as the old tagline, and its size matches the old tagline's length.
 
 The back sticker's slogan uses the same 3a lettering, set straight.
+
+## Preview: tree under the slogan (not yet applied)
+`olife-front-tree-preview-eucalyptus.png` shows the OLife tree (ink, olive-green olives) in the empty space under "من أرضٍ مباركة", before/after, close-up and on the bottle. Source: `colorways/preview-eucalyptus-tree.svg`. The print PDFs do not include it yet.

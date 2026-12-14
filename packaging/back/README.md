@@ -37,7 +37,7 @@ All four share these elements:
 - **Story:** English and Arabic text, wrapped so each line ends a set distance from the cut.
 - **Channel:** a cut 3.4 to 4.2 mm wide, through which the glass shows. It opens into a pool about 17 mm across, holding a separate foil drop with "سيناء · SINAI" reversed out.
 - **Banks:** each bank has two blind-debossed contours, and the lower bank adds one foil line.
-- **Micro-text:** foil type follows the lower bank: EARLY HARVEST · NORTH SINAI · EGYPT · HARVEST SEASON 2026. On C it is in Arabic.
+- **Micro-text:** foil type follows the lower bank: EARLY HARVEST · SINAI · EGYPT · HARVEST SEASON 2026. On C it is in Arabic.
 - **The press:**
   - US-style Nutrition Facts per 1 tbsp (14 g), with the client's values.
   - Ingredients, acidity, storage and origin, in English and Arabic.
@@ -100,7 +100,7 @@ python3 tools/olive_sheet.py green '#8E9F4E:Olive green' '#A9B56C:Sage olive' '#
 `olife-back-final-eucalyptus.png` (from `river-a-eucalyptus-tree-olives-8e9f4e.svg`) is the chosen back label: design A, with the OLife tree in the pool and its olives in olive green #8E9F4E.
 
 Wording pass:
-- **Story:** EN "From the blessed land of North Sinai: early-harvest olives, pressed into a fresh, fruity extra virgin olive oil." / AR "من أرض شمال سيناء المباركة، زيت زيتون بكر ممتاز من حصاد مبكر بنكهة طازجة غنية".
+- **Story:** EN "From the blessed land of Sinai: early-harvest olives, pressed into a fresh, fruity extra virgin olive oil." / AR "من أرض سيناء المباركة، زيت زيتون بكر ممتاز من حصاد مبكر بنكهة طازجة غنية".
 - **Acidity:** "Less than 0.8%, as oleic acid." / "أقل من ٠٫٨٪ محسوبة كحمض الأوليك". Free acidity is measured as oleic acid. The front shows the same: ACIDITY < 0.8%.
 - **Client changes:**
   - The slogan "من أرض مباركة لحياة مباركة" replaces Ingredients. It is in Arabic only, with no heading, set like the front's tagline: Noto Sans Arabic 400 in gold foil with the same word spacing, plus a short foil hairline with a diamond.
@@ -108,7 +108,7 @@ Wording pass:
   - The date box is now BOTTLING DATE / تاريخ التعبئة, with "Consume within 18 months of bottling."
 - **Origin:** "مصر، إنتاج وتعبئة أو لايف". Net volume / harvest season, and "Consume within 18 months of production." / "يُستهلك خلال ١٨ شهراً من الإنتاج".
 - **Recycling:** "GLASS · GL 71 · RECYCLABLE / قابل لإعادة التدوير".
-- **Micro-text:** "EARLY HARVEST · NORTH SINAI, EGYPT · SEASON 2026", so "harvest" is not repeated.
+- **Micro-text:** "EARLY HARVEST · SINAI, EGYPT · SEASON 2026", so "harvest" is not repeated.
 
 Still open:
 - 1 L or 500 ml.

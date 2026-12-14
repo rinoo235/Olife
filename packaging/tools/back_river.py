@@ -44,14 +44,14 @@ ar_m, ar_r = BL.ar_m, BL.ar_r
 cr, soften, path_of, lines_d = BL.cr, BL.soften, BL.path_of, BL.lines_d
 
 # ---------------------------------------------------------------- copy
-# Product facts are the client's own (reference/olife-back-facts.png): early harvest, North Sinai, harvest season 2026,
+# Product facts are the client's own (reference/olife-back-facts.png): early harvest, Sinai (the client asked to drop "North"), harvest season 2026,
 # acidity less than 0.8%, harvested and packed by OLife (client, Dec 2026), bottling date November 2026, best within 18 months,
 # US-style nutrition facts per 1 tbsp (14 g). Only the two story lines are draft marketing copy.
-EN_STORY = ("From the blessed land of North Sinai: early-harvest olives, pressed into a fresh, fruity "
+EN_STORY = ("From the blessed land of Sinai: early-harvest olives, pressed into a fresh, fruity "
             "extra virgin olive oil.")
-AR_STORY = "من أرض شمال سيناء المباركة، زيت زيتون بكر ممتاز من حصاد مبكر بنكهة طازجة غنية"
+AR_STORY = "من أرض سيناء المباركة، زيت زيتون بكر ممتاز من حصاد مبكر بنكهة طازجة غنية"
 AR_NAME = ('زيت زيتون', 'بكر ممتاز')
-SUBHEAD = ['Early Harvest', 'North Sinai', 'Egypt']
+SUBHEAD = ['Early Harvest', 'Sinai', 'Egypt']
 NET_EN, NET_AR = '1 L', '١ لتر'                     # the client's facts sheet says 500 ml; the bottle here is 1 L
 R_POOL = 84
 DETAILS = [
@@ -60,8 +60,8 @@ DETAILS = [
      'يحفظ في مكان بارد وجاف بعيداً عن الضوء وأشعة الشمس المباشرة، يُغلق جيداً بعد الاستعمال', False),
     ('ORIGIN', 'بلد المنشأ', 'Land of Sinai, Egypt. Harvested and packed by OLife.', 'أرض سيناء، مصر، حصاد وتعبئة أو لايف', False),
 ]
-MICRO_EN = 'EARLY HARVEST · NORTH SINAI, EGYPT · SEASON 2026'
-MICRO_AR = 'حصاد مبكر ‐ شمال سيناء   موسم ٢٠٢٦'
+MICRO_EN = 'EARLY HARVEST · SINAI, EGYPT · SEASON 2026'
+MICRO_AR = 'حصاد مبكر ‐ سيناء   موسم ٢٠٢٦'
 # US Nutrition Facts, per serving (client's values): (name, amount, %DV, indent, bold name)
 NUTRITION = [('Total Fat', '14g', '18%', 0, True),
              ('Saturated Fat', '2g', '10%', 1, False),
