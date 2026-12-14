@@ -2,7 +2,8 @@
 
   python3 tools/build.py && python3 tools/colorways.py
 writes colorways/<name>.svg + .png for each colourway, plus one comparison sheet per set:
-colorways/olife-colorways.png and colorways/olife-colorways-soft.png (muted light papers, like Sage Mist).
+colorways/olife-colorways.png, olife-colorways-soft.png and olife-colorways-soft-2.png
+(muted light papers, like Sage Mist).
 """
 import os, re, subprocess, tempfile
 from io import BytesIO
@@ -57,6 +58,18 @@ SOFT = [
     ('pistachio',      'Pistachio',      palette('#D8DEB5', '#34441B', '#A1853F')),
     ('apricot-clay',   'Apricot Clay',   palette('#EDCDB2', '#5A321E', '#A2763A')),
     ('stone-grey',     'Stone Grey',     palette('#D4D1C9', '#2B2B27', '#A4874C')),
+]
+
+# soft set, part two
+SOFT2 = [
+    ('eucalyptus',     'Eucalyptus',     palette('#C4D2C6', '#1F3B2E', '#9E844A')),
+    ('seafoam',        'Seafoam',        palette('#C6DCD6', '#1C4440', '#A0874E')),
+    ('butter-cream',   'Butter Cream',   palette('#EFE3B8', '#3F3A1C', '#A0803A')),
+    ('dusty-coral',    'Dusty Coral',    palette('#E6C2B6', '#5B2B25', '#A27A44')),
+    ('mauve',          'Mauve',          palette('#D9C3CC', '#4A2A3A', '#A2814C')),
+    ('fog-blue',       'Fog Blue',       palette('#CFD5DD', '#2A3440', '#A2874E')),
+    ('oat-linen',      'Oat Linen',      palette('#E4DCCB', '#3A3328', '#A08244')),
+    ('matcha',         'Matcha',         palette('#CBD4A4', '#2F3D14', '#9C803A')),
 ]
 
 # ---------------------------------------------------------------- label artwork, die-cut, no board
@@ -121,3 +134,4 @@ def sheet(pngs, title, out_name, per_row=5):
 
 sheet(render_set(COLORWAYS), 'OLife — label colourways', 'olife-colorways.png')
 sheet(render_set(SOFT), 'OLife — soft colourways', 'olife-colorways-soft.png', per_row=4)
+sheet(render_set(SOFT2), 'OLife — soft colourways II', 'olife-colorways-soft-2.png', per_row=4)
