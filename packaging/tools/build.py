@@ -295,13 +295,15 @@ FOOT = 'SINAI, EGYPT • 1L'
 foot_size = 18 * 189 / inter_r.advance(FOOT, 18, tracking=0.04)
 d, _ = inter_r.line(FOOT, 587.5, 1192, foot_size, tracking=0.04, anchor='middle'); ink_type.append(d)
 INK_TYPE = ''.join(ink_type)
+TYPE_BLOCK, TYPE_FOOT = ''.join(ink_type[:3]), ink_type[3]   # used separately by print_pdf.py
 
 # Arabic tagline on a gentle rising curve
 def quad(p0, p1, p2, n=400):
     t = np.linspace(0, 1, n)[:, None]
     return (1 - t) ** 2 * np.array(p0) + 2 * (1 - t) * t * np.array(p1) + t ** 2 * np.array(p2)
 TAG_CURVE = quad((446, 1072), (630, 1006), (852, 866))
-ARABIC = arabic.on_curve('من أرض مباركة لحياة مباركة', TAG_CURVE, 40, word_space=0.16)
+TAGLINE, TAG_SIZE, TAG_SPACE = 'من أرض مباركة لحياة مباركة', 40, 0.16
+ARABIC = arabic.on_curve(TAGLINE, TAG_CURVE, TAG_SIZE, word_space=TAG_SPACE)
 
 # four-point star
 def star(cx, cy, rx, ry, w):

@@ -3,12 +3,15 @@
 ## `olife-sticker-eucalyptus-cmyk.pdf`
 | | |
 | --- | --- |
-| Die-cut size | **68.0 × 97.0 mm**: the outline's bounding box, the PDF TrimBox |
+| Die-cut size | **75 × 200 mm** (7.5 × 20 cm): the outline's bounding box, the PDF TrimBox |
 | Bleed | 2 mm past the cut, the PDF BleedBox. Crop marks sit outside the bleed. |
 | Colour | CMYK only, converted to **ISO Coated v2 300% (FOGRA39)**, which is embedded as the OutputIntent. No RGB, no transparency, no images. |
 | Type | All text converted to outlines. No fonts needed. |
 | Cut line | Spot colour **`CutContour`** (shows as magenta), 0.25 pt, set to overprint. It is a separate plate, so it never prints. |
 | Pieces | The sticker is **two die-cut pieces**, the S-shaped panel and the tall right strip. Kiss-cut both on one backing so they go on the bottle in register. |
+
+At 75 × 200 mm the label is taller than the original artwork. Only the die-cut silhouette and the gold contours
+are stretched. The wordmark, type, star and Arabic keep their true proportions.
 
 ### Colour builds
 | Element | Design colour | CMYK |
@@ -31,6 +34,7 @@ Maximum total ink is 270%.
 ## Rebuild / other colourways
 ```bash
 python3 tools/print_pdf.py eucalyptus              # any slug from tools/colorways.py
-python3 tools/print_pdf.py eucalyptus --width-mm 70
+python3 tools/print_pdf.py eucalyptus --width-mm 75 --height-mm 200   # the default size
+python3 tools/print_pdf.py eucalyptus --width-mm 68 --height-mm 0     # original proportions
 ```
 Needs: `reportlab`, `pikepdf`, `shapely`, and the ECI profile at `/usr/share/color/icc/ISOcoated_v2_300_eci.icc` (Debian/Ubuntu package `icc-profiles`).

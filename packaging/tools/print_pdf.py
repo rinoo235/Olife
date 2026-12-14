@@ -1,9 +1,12 @@
 """Print-ready CMYK sticker PDF for one colourway.
 
-  python3 tools/print_pdf.py [slug] [--width-mm 68]
+  python3 tools/print_pdf.py [slug] [--width-mm 75] [--height-mm 200]
 writes print/olife-sticker-<slug>-cmyk.pdf (send this to the printer) and
 print/olife-sticker-<slug>-proof.png: how the sticker looks once cut (no cut line, no bleed).
 
+* A height that changes the label's proportions stretches only the organic parts: the die-cut
+  silhouette and the gold contours. The wordmark, type, star and Arabic keep their true
+  proportions and move to the same places on the taller shape. Pass --height-mm 0 to scale uniformly.
 * Vector only: every letter is outlined. There is no transparency, RGB or image anywhere.
 * Colours are converted from the design's sRGB values to ISO Coated v2 300% (ECI, FOGRA39)
   with relative colorimetric intent. Translucent highlights are pre-blended into solid colours.
@@ -28,7 +31,8 @@ import colorways as CW     # palettes
 ICC = '/usr/share/color/icc/ISOcoated_v2_300_eci.icc'
 ap = argparse.ArgumentParser()
 ap.add_argument('slug', nargs='?', default='eucalyptus')
-ap.add_argument('--width-mm', type=float, default=68.0, help='width of the die-cut label')
+ap.add_argument('--width-mm', type=float, default=75.0, help='width of the die-cut label')
+ap.add_argument('--height-mm', type=float, default=200.0, help='height of the die-cut label (0 = keep proportions)')
 ap.add_argument('--bleed-mm', type=float, default=2.0)
 args = ap.parse_args()
 slug, name, pal = CW.ALL[args.slug]
@@ -67,7 +71,8 @@ CUT = CMYKColorSep(0, 1, 0, 0, spotName='CutContour', density=1)
 
 # ---------------------------------------------------------------- SVG path data -> reportlab
 TOK = re.compile(r'[MLHVCQZmlhvcqz]|-?\d*\.?\d+(?:e-?\d+)?')
-def rl_path(c, d):
+def rl_path(c, d, fy=None):
+    fy = fy or (lambda y: y)
     p = c.beginPath()
     toks = TOK.findall(d)
     i, cmd, cur, start = 0, None, (0, 0), (0, 0)
@@ -80,22 +85,24 @@ def rl_path(c, d):
                 p.close(); cur = start
             continue
         if cmd == 'M':
-            cur = start = (float(toks[i]), float(toks[i + 1])); i += 2
+            cur = start = (float(toks[i]), fy(float(toks[i + 1]))); i += 2
             p.moveTo(*cur); cmd = 'L'
         elif cmd == 'L':
-            cur = (float(toks[i]), float(toks[i + 1])); i += 2
+            cur = (float(toks[i]), fy(float(toks[i + 1]))); i += 2
             p.lineTo(*cur)
         elif cmd == 'H':
             cur = (float(toks[i]), cur[1]); i += 1
             p.lineTo(*cur)
         elif cmd == 'V':
-            cur = (cur[0], float(toks[i])); i += 1
+            cur = (cur[0], fy(float(toks[i]))); i += 1
             p.lineTo(*cur)
         elif cmd == 'C':
             v = [float(x) for x in toks[i:i + 6]]; i += 6
+            v[1], v[3], v[5] = fy(v[1]), fy(v[3]), fy(v[5])
             p.curveTo(*v); cur = (v[4], v[5])
         elif cmd == 'Q':
             qx, qy, x, y = [float(x) for x in toks[i:i + 4]]; i += 4
+            qy, y = fy(qy), fy(y)
             c1 = (cur[0] + 2 / 3 * (qx - cur[0]), cur[1] + 2 / 3 * (qy - cur[1]))
             c2 = (x + 2 / 3 * (qx - x), y + 2 / 3 * (qy - y))
             p.curveTo(*c1, *c2, x, y); cur = (x, y)
@@ -131,8 +138,22 @@ def sample(d, step=1.5):
     return [Polygon(p) for p in polys if len(p) > 2]
 
 # ---------------------------------------------------------------- geometry
-label_poly = unary_union([p.buffer(0) for p in sample(B.LABEL)])
+from shapely import affinity
+base_poly = unary_union([p.buffer(0) for p in sample(B.LABEL)])
+ux0, uy0, ux1, uy1 = base_poly.bounds
+K = 1.0                                                   # vertical stretch of the organic parts
+if args.height_mm:
+    K = (args.height_mm / args.width_mm) / ((uy1 - uy0) / (ux1 - ux0))
+Y = lambda y: uy0 + (y - uy0) * K                         # silhouette / contour mapping
+label_poly = affinity.scale(base_poly, 1, K, origin=(0, uy0))
 bx0, by0, bx1, by1 = label_poly.bounds
+# placed elements keep their shape and move with the part of the label they sit in
+DY_LOGO = Y(300) - 300                                    # wordmark in the head
+DY_BLOCK = Y(750) - 750                                   # EXTRA VIRGIN / OLIVE OIL / ACIDITY
+DY_STAR = Y(1124) - 1124
+DY_FOOT = Y(uy1) - uy1                                    # footer keeps its margin above the base
+ARABIC = B.arabic.on_curve(B.TAGLINE, np.stack([B.TAG_CURVE[:, 0], Y(B.TAG_CURVE[:, 1])], 1),
+                           B.TAG_SIZE, word_space=B.TAG_SPACE)
 s = args.width_mm * mm / (bx1 - bx0)                     # points per label unit
 bleed_u = args.bleed_mm * mm / s
 bleed_poly = label_poly.buffer(bleed_u, join_style=1)
@@ -151,12 +172,12 @@ c.scale(s, -s)
 c.translate(-bx0, -by0)
 
 NZ = 1   # reportlab FILL_NON_ZERO
-def fill(d, color, nonzero=True):
+def fill(d, color, nonzero=True, fy=None):
     c.setFillColor(color)
-    c.drawPath(rl_path(c, d), stroke=0, fill=1, fillMode=NZ if nonzero else 0)
-def stroke(d, color, w, cap=1):
+    c.drawPath(rl_path(c, d, fy), stroke=0, fill=1, fillMode=NZ if nonzero else 0)
+def stroke(d, color, w, cap=1, fy=None):
     c.setStrokeColor(color); c.setLineWidth(w); c.setLineCap(cap); c.setLineJoin(1)
-    c.drawPath(rl_path(c, d), stroke=1, fill=0)
+    c.drawPath(rl_path(c, d, fy), stroke=1, fill=0)
 
 # 1. paper colour, to the bleed
 fill(bleed_d, C['paper'], nonzero=False)
@@ -164,9 +185,10 @@ fill(bleed_d, C['paper'], nonzero=False)
 c.saveState()
 c.clipPath(rl_path(c, bleed_d), stroke=0, fill=0, fillMode=0)
 for d in B.GOLD_LINES:
-    stroke(d, C['gold'], 2)
+    stroke(d, C['gold'], 2, fy=Y)
 c.restoreState()
 # 3. wordmark
+c.saveState(); c.translate(0, DY_LOGO)
 fill(B.poly_path(B.O_RING), C['ink'], nonzero=False)
 fill(B.L_PATH, C['ink'])
 c.saveState()                                             # f's descender ends inside the swash
@@ -190,15 +212,16 @@ c.restoreState()
 fill(B.poly_path(B.DROP), C['gold'], nonzero=False)
 for d, op, w in B.DROP_HL:
     stroke(d, C['drop_hl'], w)
+c.restoreState()
 # 4. type
-fill(B.INK_TYPE, C['ink'])
-fill(B.ARABIC, C['gold'])
-fill(B.STAR, C['gold'])
-fill(B.SPARK, C['gold'])
+for d, dy, color in [(B.TYPE_BLOCK, DY_BLOCK, C['ink']), (B.TYPE_FOOT, DY_FOOT, C['ink']),
+                     (B.STAR + B.SPARK, DY_STAR, C['gold'])]:
+    c.saveState(); c.translate(0, dy); fill(d, color); c.restoreState()
+fill(ARABIC, C['gold'])
 # 5. cut line: spot colour, overprint, hairline
 c.setStrokeOverprint(True)
 c.setStrokeColor(CUT); c.setLineWidth(0.25 / s); c.setLineJoin(1)
-c.drawPath(rl_path(c, B.LABEL), stroke=1, fill=0)
+c.drawPath(rl_path(c, B.LABEL, Y), stroke=1, fill=0)
 c.restoreState()
 
 # crop marks at the trim corners, in registration-safe K only, outside the bleed
