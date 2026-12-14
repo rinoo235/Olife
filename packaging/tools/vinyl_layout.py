@@ -205,3 +205,75 @@ def sheet(w_mm, h_mm, margin=5, out=None):
                f'(2 mm bleed each). Stickers 7.5 x 17 cm, nested.', fill=(90, 90, 80), font=fs)
         sh.save(out)
     return {k: (len(v) if k != 'mixed' else (len(v[0]), len(v[1]))) for k, v in res.items()}
+
+
+def mixed_sheet(w_mm, h_mm, margin=5, og_rows=2, out=None):
+    """The front + back sheet with its last og_rows rows (in every column) in Olive Grove, the rest Eucalyptus."""
+    global MARGIN, LEN
+    MARGIN, LEN = margin, h_mm
+    tmp = tempfile.mkdtemp()
+    S = os.path.join(ROOT, 'print')
+    art = {}
+    for slug in ('eucalyptus', 'olive-grove'):
+        cut = os.path.join(tmp, f'{slug}.png')
+        subprocess.run([sys.executable, os.path.join(HERE, 'print_pdf.py'), slug, '--cut-png', cut],
+                       check=True, capture_output=True)
+        art[('front', slug)] = Image.open(cut).convert('RGBA')
+        art[('back', slug)] = Image.open(os.path.join(S, f'olife-back-{slug}-proof.png')).convert('RGBA')
+    shapes = {'front': shape(os.path.join(tmp, 'eucalyptus.png'), 75, 170),
+              'back': shape(os.path.join(S, 'olife-back-eucalyptus-proof.png'), 75, 169.1)}
+    nests = {k: best_nest(m) for k, m in shapes.items()}
+    usable_h = (h_mm - 2 * margin) * PX
+
+    def place(name, x0, x1):
+        F, R, py, (pair, dy, d1, d2) = nests[name]
+        cols, x, turn = [], x0, False
+        while x + F.shape[1] <= x1:
+            off = dy if turn else 0
+            n = int((usable_h - off - F.shape[0]) // py) + 1 if usable_h >= off + F.shape[0] else 0
+            cols.append([(x, off + r * py, turn, r, n) for r in range(n)])
+            x += d1 if not turn else d2
+            turn = not turn
+        return [p for c in cols for p in c]
+
+    W = (w_mm - 2 * margin) * PX
+    best = None
+    for split in range(0, int(W) + 1, 2):
+        f = place('front', 0, split)
+        if not f:
+            continue
+        fx = max(p[0] for p in f) + nests['front'][0].shape[1]
+        b = place('back', fx, W)
+        if best is None or min(len(f), len(b)) > min(len(best[0]), len(best[1])):
+            best = (f, b)
+    items = [('front', p) for p in best[0]] + [('back', p) for p in best[1]]
+    K = 2.4
+    pw, ph = int(w_mm * K), int(h_mm * K)
+    im = Image.new('RGB', (pw, ph), (250, 250, 247))
+    tally = {}
+    for name, (x, y, t, r, n) in items:
+        slug = 'olive-grove' if r >= n - og_rows else 'eucalyptus'
+        tally[(name, slug)] = tally.get((name, slug), 0) + 1
+        F = nests[name][0]
+        a = art[(name, slug)].resize((int((F.shape[1] / PX - 2 * GAP) * K), int((F.shape[0] / PX - 2 * GAP) * K)), Image.LANCZOS)
+        if t:
+            a = a.rotate(180)
+        im.paste(a, (int((margin + x / PX + GAP) * K), int((margin + y / PX + GAP) * K)), a)
+    if out:
+        font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 40)
+        fs = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 28)
+        pad = 70
+        sh = Image.new('RGB', (pw + 2 * pad + 620, ph + 2 * pad), (233, 228, 218)); d = ImageDraw.Draw(sh)
+        sh.paste(im, (pad, pad)); d.rectangle((pad, pad, pad + pw - 1, pad + ph - 1), outline=(150, 150, 140))
+        X = pad * 2 + pw; y = pad
+        d.text((X, y), 'One sheet', fill=(40, 50, 44), font=font); y += 60
+        d.text((X, y), f'{w_mm / 10:g} x {h_mm / 10:g} cm', fill=(90, 90, 80), font=fs); y += 80
+        for slug, title in (('eucalyptus', 'Eucalyptus'), ('olive-grove', 'Olive Grove')):
+            d.text((X, y), title, fill=(40, 50, 44), font=font); y += 56
+            d.text((X, y), f'{tally.get(("front", slug), 0)} fronts', fill=(60, 60, 55), font=fs); y += 40
+            d.text((X, y), f'{tally.get(("back", slug), 0)} backs', fill=(60, 60, 55), font=fs); y += 80
+        d.text((X, y), f'Last {og_rows} rows: Olive Grove.', fill=(90, 90, 80), font=fs); y += 40
+        d.text((X, y), '4 mm between cut lines,', fill=(90, 90, 80), font=fs); y += 36
+        d.text((X, y), f'{margin} mm sheet margin.', fill=(90, 90, 80), font=fs)
+        sh.save(out)
+    return tally
