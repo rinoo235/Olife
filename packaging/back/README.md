@@ -70,3 +70,12 @@ The tree is traced from a small photo (about 120 px tall) by `tools/trace_tree.p
 ```bash
 python3 tools/back_river.py eucalyptus a --tree   # writes river-a-eucalyptus-tree.svg/png
 ```
+
+### Golden olives on the tree
+`olife-back-a-tree-golden-olives-eucalyptus.png` shows design A with the tree's olives in three golds: Champagne #D8BC7E, Antique #B48A3C and Rose #C9967A. Each one appears as the full label plus a close-up of the pool.
+- The olive positions follow the olives in the client's original tree, set in `tools/trace_tree.py`.
+- They are drawn about twice the size they are in the photo, so they still read at 9 mm.
+```bash
+for c in '#D8BC7E' '#B48A3C' '#C9967A'; do python3 tools/back_river.py eucalyptus a --tree --olives "$c"; done
+python3 tools/olive_sheet.py
+```

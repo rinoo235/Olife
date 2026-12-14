@@ -216,6 +216,23 @@ TREE = json.load(open(os.path.join(HERE, 'tree.json')))
 MEDAL = 'tree' if '--tree' in sys.argv else 'drop'
 if '--tree' in sys.argv:
     sys.argv.remove('--tree')
+OLIVE_GOLD = None                                   # --olives '#hex' paints the tree's olives in that gold
+if '--olives' in sys.argv:
+    i = sys.argv.index('--olives'); OLIVE_GOLD = sys.argv[i + 1]; del sys.argv[i:i + 2]
+
+def gold_olives(hexc):
+    """The tree's olives as small foil ellipses (tree units): a gradient from a lit to a shaded tone of hexc."""
+    gid = 'og' + hexc.strip('#')
+    hi, lo = CW.mix(hexc, '#FFFFFF', .45), CW.mix(hexc, '#000000', .32)
+    g = [f'<defs><radialGradient id="{gid}" cx=".36" cy=".32" r=".78"><stop offset="0" stop-color="{hi}"/>'
+         f'<stop offset=".55" stop-color="{hexc}"/><stop offset="1" stop-color="{lo}"/></radialGradient></defs>']
+    r = TREE['olive_r'] * 1.9                      # drawn larger than in the photo so they read at 9 mm
+    for x, y, a in TREE['olives']:
+        g.append(f'<g transform="rotate({a} {x} {y})"><ellipse cx="{x}" cy="{y}" rx="{r * .8:.1f}" ry="{r:.1f}" '
+                 f'fill="url(#{gid})" stroke="{INK}" stroke-width="5"/>'
+                 f'<path d="M{x - r * .35:.1f},{y - r * .45:.1f}q{r * .25:.1f},{-r * .3:.1f} {r * .55:.1f},{-r * .1:.1f}" '
+                 f'fill="none" stroke="{CW.mix(hexc, "#FFFFFF", .7)}" stroke-width="6" stroke-linecap="round" opacity=".9"/></g>')
+    return ''.join(g)
 
 def tree_medallion(art, c, R):
     """Floating disc (its own piece): paper ground, a foil ring, and the OLife olive tree in ink."""
@@ -224,8 +241,9 @@ def tree_medallion(art, c, R):
     art.el.append(f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{R}" fill="{PAPER}"/>')
     art.el.append(f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{R - 6}" fill="none" stroke="url(#goldFoil)" stroke-width="2.4"/>')
     th = R * 1.36; s = th / TREE['h']
-    art.el.append(f'<path d="{TREE["d"]}" fill="{INK}" fill-rule="evenodd" '
-                  f'transform="translate({f(cx - TREE["w"] * s / 2)},{f(cy - th / 2 - 2)}) scale({s:.5f})"/>')
+    art.el.append(f'<g transform="translate({f(cx - TREE["w"] * s / 2)},{f(cy - th / 2 - 2)}) scale({s:.5f})">'
+                  f'<path d="{TREE["d"]}" fill="{INK}" fill-rule="evenodd"/>'
+                  f'{gold_olives(OLIVE_GOLD) if OLIVE_GOLD else ""}</g>')
     return disc
 
 def medallion(art, c, r, h):
@@ -540,7 +558,8 @@ def main():
         if end > H - 40:
             print(f'  ! river-{k}: press runs to y={end:.0f} (> {H - 40})')
         svg = CW.recolor(svg_doc(name, shape, pieces, art, medal), PAL)
-        p = os.path.join(OUT, f'river-{k}-{SLUG}' + ('-tree' if MEDAL == 'tree' else ''))
+        p = os.path.join(OUT, f'river-{k}-{SLUG}' + ('-tree' if MEDAL == 'tree' else '')
+                         + (f'-olives-{OLIVE_GOLD.strip("#").lower()}' if OLIVE_GOLD else ''))
         open(p + '.svg', 'w').write(svg)
         subprocess.run(['node', os.path.join(HERE, 'render.js'), p + '.svg', p + '.png', '3', '1'], check=True, env=env)
         print(f'wrote river-{k}-{SLUG} ({name}), story ends y={end_story:.0f}, press ends y={end:.0f}')

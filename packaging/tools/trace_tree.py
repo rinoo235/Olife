@@ -19,7 +19,7 @@ big = np.asarray(crop.resize((crop.width * K, crop.height * K), Image.LANCZOS), 
 big = gaussian_filter(big, 2.2)
 dark = big < 92
 ys, xs = np.nonzero(dark)
-y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
+y0, y1, x0, x1 = (int(v) for v in (ys.min(), ys.max(), xs.min(), xs.max()))
 s = 1000 / (y1 - y0)
 d = []
 for c in measure.find_contours(gaussian_filter(dark.astype(float), 1.2), 0.5):
@@ -27,5 +27,11 @@ for c in measure.find_contours(gaussian_filter(dark.astype(float), 1.2), 0.5):
         continue
     p = measure.approximate_polygon(c, 0.6)
     d.append('M' + 'L'.join(f'{(x - x0) * s:.1f},{(y - y0) * s:.1f}' for y, x in p) + 'Z')
-json.dump({'d': ''.join(d), 'w': (x1 - x0) * s, 'h': 1000}, open(os.path.join(HERE, 'tree.json'), 'w'))
+d = [str(v) for v in d]
+# olives: centres picked by eye on the 8x zoom of the crop (zoom px, tilt in degrees); radius 16 zoom px
+ZOOM_OLIVES = [(262, 628, -20), (312, 652, 15), (598, 462, 10), (606, 598, -15),
+               (650, 572, 25), (455, 392, 0), (588, 282, -20), (352, 352, 30)]
+olives = [(round((x / 8 * K - x0) * s, 1), round((y / 8 * K - y0) * s, 1), a) for x, y, a in ZOOM_OLIVES]
+json.dump({'d': ''.join(d), 'w': (x1 - x0) * s, 'h': 1000, 'olives': olives, 'olive_r': round(16 / 8 * K * s, 1)},
+          open(os.path.join(HERE, 'tree.json'), 'w'))
 print('paths', len(d), 'box', round((x1 - x0) * s), 1000)
