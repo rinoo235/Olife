@@ -59,7 +59,7 @@ All four share these elements:
 - All product facts come from the client's own label (`reference/olife-back-facts.png`):
   - Nutrition facts per 1 tbsp (14 g).
   - Early harvest, North Sinai, harvest season 2026.
-  - Acidity not more than 0.6%.
+  - Acidity: the client later set it to less than 0.8%, which is also what the front says.
   - Produced and packed by OLife.
   - Production date November 2026; best within 18 months.
 - Only the two story lines are draft copy.
@@ -101,7 +101,11 @@ python3 tools/olive_sheet.py green '#8E9F4E:Olive green' '#A9B56C:Sage olive' '#
 
 Wording pass:
 - **Story:** EN "From the blessed land of North Sinai: early-harvest olives, pressed into a fresh, fruity extra virgin olive oil." / AR "من أرض شمال سيناء المباركة، زيت زيتون بكر ممتاز من حصاد مبكر بنكهة طازجة غنية".
-- **Acidity:** "Not more than 0.6%, as oleic acid." / "لا تزيد عن ٠٫٦٪ محسوبة كحمض الأوليك". Free acidity is measured as oleic acid.
+- **Acidity:** "Less than 0.8%, as oleic acid." / "أقل من ٠٫٨٪ محسوبة كحمض الأوليك". Free acidity is measured as oleic acid. The front shows the same: ACIDITY < 0.8%.
+- **Client changes:**
+  - The slogan "From a blessed land, for a blessed life." / "من أرض مباركة لحياة مباركة" replaces Ingredients, under the heading OUR MOTTO / شعارنا.
+  - Origin reads "Land of Sinai, Egypt. Harvested and packed by OLife." / "أرض سيناء، مصر، حصاد وتعبئة أو لايف".
+  - The date box is now BOTTLING DATE / تاريخ التعبئة, with "Consume within 18 months of bottling."
 - **Origin:** "مصر، إنتاج وتعبئة أو لايف". Net volume / harvest season, and "Consume within 18 months of production." / "يُستهلك خلال ١٨ شهراً من الإنتاج".
 - **Recycling:** "GLASS · GL 71 · RECYCLABLE / قابل لإعادة التدوير".
 - **Micro-text:** "EARLY HARVEST · NORTH SINAI, EGYPT · SEASON 2026", so "harvest" is not repeated.
