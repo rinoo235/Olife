@@ -379,6 +379,27 @@ def star(cx, cy, rx, ry, w):
 STAR = star(596, 1124, 20.5, 27, 3.9)
 SPARK = ''.join(star(596 + 5.5 * dx, 1124 + 5.5 * dy, 2.2, 2.2, 0.7) for dx, dy in ((1, 1), (1, -1), (-1, 1), (-1, -1)))
 
+# the client's olive tree (traced into tools/tree.json) replaces the star above the footer
+TREE_CX, TREE_TOP, TREE_H = 596, 1072, 82
+TREE_OLIVE = '#8E9F4E'                                   # olive green, lighter than the ink
+TREE_OLIVE_STROKE = 5                                    # in tree units
+def _tree():
+    T = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tree.json')))
+    k = TREE_H / T['h']; x0 = TREE_CX - T['w'] * k / 2
+    nums = iter(float(v) for v in __import__('re').findall(r'-?\d*\.?\d+', T['d']))
+    def xy(m):
+        x, y = float(m.group(1)), float(m.group(2))
+        return f'{x0 + x * k:.2f},{TREE_TOP + y * k:.2f}'
+    d = __import__('re').sub(r'(-?\d*\.?\d+)[ ,](-?\d*\.?\d+)', xy, T['d'])
+    r = T['olive_r'] * 1.9
+    olives = []
+    for x, y, a in T['olives']:
+        e = affinity.rotate(affinity.scale(Point(x, y).buffer(1, 32), r * .8, r), a, origin=(x, y))
+        e = affinity.translate(affinity.scale(e, k, k, origin=(0, 0)), x0, TREE_TOP)
+        olives.append('M' + 'L'.join(f'{px:.2f},{py:.2f}' for px, py in list(e.exterior.coords)[:-1]) + 'Z')
+    return d, ''.join(olives), TREE_OLIVE_STROKE * k
+TREE_D, TREE_OLIVES_D, TREE_OLIVE_W = _tree()
+
 # ------------------------------------------------------------------ assemble
 DEFS = f'''
   <linearGradient id="goldFoil" x1="0" y1="0" x2="1" y2="1">
@@ -423,10 +444,12 @@ def label_art(gold_fill='url(#goldFoil)', line_fill='url(#goldLine)'):
     <path d="{INK_TYPE}"/>
     <path d="{ARABIC_INK}"/>
   </g>
+  <g id="tree">
+    <path d="{TREE_D}" fill="{C['ink']}" fill-rule="evenodd"/>
+    <path d="{TREE_OLIVES_D}" fill="{TREE_OLIVE}" stroke="{C['ink']}" stroke-width="{TREE_OLIVE_W:.2f}"/>
+  </g>
   <g id="gold-foil" fill="{gold_fill}">
     <path d="{ARABIC_GOLD}"/>
-    <path d="{STAR}"/>
-    <path d="{SPARK}"/>
   </g>'''
 
 presentation = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">

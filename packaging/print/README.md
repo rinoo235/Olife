@@ -11,16 +11,17 @@
 | Pieces | The sticker is **two die-cut pieces**, the S-shaped panel and the tall right strip. Kiss-cut both on one backing so they go on the bottle in register. |
 
 At 75 × 170 mm the label is taller than the original artwork. Only the die-cut silhouette and the gold contours
-are stretched. The wordmark, type, star and Arabic keep their true proportions.
+are stretched. The wordmark, type, olive tree and Arabic keep their true proportions.
 
 ### Colour builds
 | Element | Design colour | CMYK |
 | --- | --- | --- |
 | Background (paper) | `#C4D2C6` | C27 M10 Y24 K2 |
 | Logo, type, leaves | `#1F3B2E` | C84 M34 Y75 K77 |
-| Gold: contours, Arabic, star, drop | `#9E844A` | C24 M35 Y74 K31 |
+| Gold: contours, Arabic tashkeel and diamond, drop | `#9E844A` | C24 M35 Y74 K31 |
 | Leaf vein | `#51695C` | C63 M32 Y54 K44 |
 | Olive fruit | `#8F8644` | C31 M25 Y78 K35 |
+| Tree olives | `#8E9F4E` | C43 M13 Y80 K21 |
 | Olive / drop highlights | `#E4DCBA` / `#EDE2C6` | C12 M10 Y32 K2 / C9 M10 Y26 K0 |
 
 Maximum total ink is 270%.
@@ -40,9 +41,10 @@ Same size and specs as Eucalyptus: 75 × 170 mm, 2 mm bleed, FOGRA39, CutContour
 | --- | --- | --- |
 | Background | `#3D4127` | C56 M38 Y88 K75 |
 | Logo, type, leaves (cream) | `#EFE5CF` | C7 M9 Y22 K0 |
-| Gold: contours, Arabic, star, drop | `#CDAE6A` | C15 M26 Y64 K12 |
+| Gold: contours, Arabic tashkeel and diamond, drop | `#CDAE6A` | C15 M26 Y64 K12 |
 | Leaf vein | `#BAB495` | C26 M20 Y42 K11 |
 | Olive fruit | `#8F8644` | C31 M25 Y78 K35 |
+| Tree olives | `#8E9F4E` | C43 M13 Y80 K21 |
 
 Maximum total ink is 257%. The cream type is reversed out of a 4-colour dark background, and the smallest lines are about 5.5 pt, so ask for a tight-registration proof. If the printer allows it, a white or cream spot colour for the type removes that risk.
 
@@ -64,6 +66,6 @@ The front slogan "من أرض مباركة لحياة مباركة" is set in ca
 
 The back sticker's slogan uses the same 3a lettering, set straight.
 
-## Preview: tree under the slogan (not yet applied)
-`olife-front-tree-preview-eucalyptus.png` shows the OLife tree (ink, olive-green olives) in the empty space under "من أرضٍ مباركة", before/after, close-up and on the bottle. Source: `colorways/preview-eucalyptus-tree.svg`. The print PDFs do not include it yet.
-`olife-front-tree-for-star-preview-eucalyptus.png` shows the tree in place of the gold star above the footer (source `colorways/preview-eucalyptus-tree-star.svg`). Preview only.
+## Previews: the OLife tree on the front
+`olife-front-tree-preview-eucalyptus.png` shows the OLife tree (ink, olive-green olives) in the empty space under "من أرضٍ مباركة", before/after, close-up and on the bottle. Source: `colorways/preview-eucalyptus-tree.svg`. Not used: the tree went in place of the star instead (below).
+`olife-front-tree-for-star-preview-eucalyptus.png` shows the tree in place of the gold star above the footer. **This is now applied**: the client's olive tree (ink, with olive-green #8E9F4E olives outlined in ink) replaces the gold star on the main sticker, in `build.py` (`TREE_CX`, `TREE_TOP`, `TREE_H`) and in the print PDFs. The tree is traced from the client's earlier bottle art; ask the client for the original vector for the final print run.

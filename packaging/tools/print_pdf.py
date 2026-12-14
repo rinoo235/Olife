@@ -62,9 +62,10 @@ OLIVE_MID = '#8F8644'
 C = dict(
     paper=col('Paper', pal['paper']),
     ink=col('Ink (logo, type, leaves)', pal['ink']),
-    gold=col('Gold (contours, Arabic, star, drop)', pal['gold']),
+    gold=col('Gold (contours, Arabic tashkeel and diamond, drop)', pal['gold']),
     vein=col('Leaf vein', over(pal['vein'], pal['leaf'], .55)),
     olive=col('Olive fruit', OLIVE_MID),
+    tree_olive=col('Tree olives', B.TREE_OLIVE),
     olive_hl=col('Olive highlight', over('#F3EBCF', OLIVE_MID, .85)),
     drop_hl=col('Drop highlight', over('#FBF3DC', pal['drop_b'], .85)),
 )
@@ -151,7 +152,7 @@ bx0, by0, bx1, by1 = label_poly.bounds
 # placed elements keep their shape and move with the part of the label they sit in
 DY_LOGO = Y(300) - 300                                    # wordmark in the head
 DY_BLOCK = Y(750) - 750                                   # EXTRA VIRGIN / OLIVE OIL / ACIDITY
-DY_STAR = Y(1124) - 1124
+DY_STAR = Y(1124) - 1124                                  # the tree sits where the star was
 DY_FOOT = Y(uy1) - uy1                                    # footer keeps its margin above the base
 ARABIC_INK, ARABIC_GOLD = B.slogan_on_curve(np.stack([B.TAG_CURVE[:, 0], Y(B.TAG_CURVE[:, 1])], 1), B.SLOGAN_SIZE)
 s = args.width_mm * mm / (bx1 - bx0)                     # points per label unit
@@ -215,8 +216,13 @@ for d, op, w in B.DROP_HL:
 c.restoreState()
 # 4. type
 for d, dy, color in [(B.TYPE_BLOCK, DY_BLOCK, C['ink']), (B.TYPE_FOOT, DY_FOOT, C['ink']),
-                     (B.STAR + B.SPARK, DY_STAR, C['gold'])]:
+                     ]:
     c.saveState(); c.translate(0, dy); fill(d, color); c.restoreState()
+c.saveState(); c.translate(0, DY_STAR)                    # 4b. the olive tree, ink with olive-green fruit
+fill(B.TREE_D, C['ink'], nonzero=False)
+fill(B.TREE_OLIVES_D, C['tree_olive'])
+stroke(B.TREE_OLIVES_D, C['ink'], B.TREE_OLIVE_W)
+c.restoreState()
 fill(ARABIC_INK, C['ink'])
 fill(ARABIC_GOLD, C['gold'])
 # 5. cut line: spot colour, overprint, hairline
