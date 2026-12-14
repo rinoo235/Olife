@@ -26,7 +26,7 @@ Maximum total ink is 270%.
 - Recommended stock: white **coated paper or white PP/BOPP film** with permanent adhesive, matte or soft-touch finish. The background colour is printed, so the stock must be white.
 - In CMYK, the gold prints as a flat antique bronze. For metallic gold, run the gold elements as **hot foil** instead. Ask for the foil version of this file.
 - The smallest type (ACIDITY, SINAI, EGYPT • 1L) is about 5 pt in a 4-colour dark green. Ask for a tight-registration proof.
-- `olife-sticker-eucalyptus-preview.png` is a 600 dpi screen proof. The magenta line on it is the cut and does not print.
+- `olife-sticker-eucalyptus-proof.png` shows the sticker as it looks once cut: no cut line, no bleed. In the PDF, the magenta line is the cut path for the cutter. It is on its own `CutContour` plate and never prints, and everything outside it, including the bleed, is cut away.
 
 ## Rebuild / other colourways
 ```bash

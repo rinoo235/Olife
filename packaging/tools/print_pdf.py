@@ -1,7 +1,8 @@
 """Print-ready CMYK sticker PDF for one colourway.
 
   python3 tools/print_pdf.py [slug] [--width-mm 68]
-writes print/olife-sticker-<slug>-cmyk.pdf and print/olife-sticker-<slug>-preview.png.
+writes print/olife-sticker-<slug>-cmyk.pdf (send this to the printer) and
+print/olife-sticker-<slug>-proof.png: how the sticker looks once cut (no cut line, no bleed).
 
 * Vector only: every letter is outlined. There is no transparency, RGB or image anywhere.
 * Colours are converted from the design's sRGB values to ISO Coated v2 300% (ECI, FOGRA39)
@@ -225,7 +226,27 @@ pdf.Root.OutputIntents = pikepdf.Array([pikepdf.Dictionary(
     Info='ISO Coated v2 300% (ECI)', DestOutputProfile=icc)])
 pdf.save(pdf_path)
 
-print(f'wrote {os.path.relpath(pdf_path, B.ROOT)}')
+# ---------------------------------------------------------------- clean proof: as it looks once cut
+import subprocess, tempfile
+tmp = tempfile.mkdtemp()
+subprocess.run(['pdftoppm', '-r', '600', '-png', '-singlefile', pdf_path, os.path.join(tmp, 'p')], check=True)
+im = Image.open(os.path.join(tmp, 'p.png')).convert('RGB')
+k = im.width / page_w                                     # px per pt
+from PIL import ImageDraw
+mask = Image.new('L', im.size, 0)
+md = ImageDraw.Draw(mask)
+for poly in getattr(label_poly, 'geoms', [label_poly]):
+    xy = [((x - bx0) * s * k + pad * k, (y - by0) * s * k + pad * k) for x, y in poly.exterior.coords]
+    md.polygon(xy, fill=255)
+# shrink the mask by ~0.15 mm so the magenta cut line itself is trimmed off
+from PIL import ImageFilter
+mask = mask.filter(ImageFilter.MinFilter(5))
+proof = Image.new('RGB', im.size, 'white')
+proof.paste(im, (0, 0), mask)
+proof = proof.crop((int(pad * k) - 40, int(pad * k) - 40, int((pad + trim_w) * k) + 40, int((pad + trim_h) * k) + 40))
+proof.save(os.path.join(OUT, f'olife-sticker-{slug}-proof.png'))
+
+print(f'wrote {os.path.relpath(pdf_path, B.ROOT)} and the proof PNG')
 print(f'die-cut size {trim_w / mm:.1f} x {trim_h / mm:.1f} mm, bleed {args.bleed_mm} mm, page {page_w / mm:.1f} x {page_h / mm:.1f} mm')
 for role, (hx, v) in SWATCH.items():
     print(f'  {role:38s} {hx}  C{v[0]} M{v[1]} Y{v[2]} K{v[3]}  (total {sum(v)}%)')
