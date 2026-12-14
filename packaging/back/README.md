@@ -88,3 +88,10 @@ python3 tools/back_river.py eucalyptus a --tree   # writes river-a-eucalyptus-tr
 for c in '#D8BC7E' '#B48A3C' '#C9967A'; do python3 tools/back_river.py eucalyptus a --tree --olives "$c"; done
 python3 tools/olive_sheet.py
 ```
+
+### Green olives on the tree
+`olife-back-a-tree-green-olives-eucalyptus.png` shows the tree's olives in three greens, each lighter than the dark tree: Olive green #8E9F4E, Sage olive #A9B56C and Pale pistachio #C2C98E.
+```bash
+for c in '#8E9F4E' '#A9B56C' '#C2C98E'; do python3 tools/back_river.py eucalyptus a --tree --olives "$c"; done
+python3 tools/olive_sheet.py green '#8E9F4E:Olive green' '#A9B56C:Sage olive' '#C2C98E:Pale pistachio'
+```

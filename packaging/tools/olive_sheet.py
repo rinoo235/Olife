@@ -9,6 +9,11 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import colorways as CW
 OUT = os.path.join(HERE, '..', 'back')
 GOLDS = [('d8bc7e', 'Champagne gold', '#D8BC7E'), ('b48a3c', 'Antique gold', '#B48A3C'), ('c9967a', 'Rose gold', '#C9967A')]
+# or: python3 tools/olive_sheet.py greens '#8E9F4E:Olive green' '#A9B56C:Sage olive' '#C2C98E:Pale pistachio'
+TAG, TITLE = 'golden-olives', 'golden olives, three golds'
+if len(sys.argv) > 2:
+    TAG = sys.argv[1] + '-olives'; TITLE = sys.argv[1] + ' olives'
+    GOLDS = [(a.split(':')[0].strip('#').lower(), a.split(':')[1], a.split(':')[0]) for a in sys.argv[2:]]
 PX, gap, top = 9, 80, 200
 cards = []
 for code, name, hx in GOLDS:
@@ -22,7 +27,7 @@ fw = cards[0][2].width
 H = top + cards[0][2].height + 30 + fw + 170
 out = Image.new('RGB', (gap + len(cards) * (fw + gap), H), '#16201B')
 d = ImageDraw.Draw(out)
-d.text((gap, 60), 'OLife — back label A with the tree · golden olives, three golds',
+d.text((gap, 60), f'OLife — back label A with the tree · {TITLE}',
        font=CW.pil_font('cormorant-garamond-latin-600-italic.woff2', 72), fill='#E6DFC9')
 nf, sf = CW.pil_font('inter-latin-500-normal.woff2', 34), CW.pil_font('inter-latin-400-normal.woff2', 24)
 x = gap
@@ -33,7 +38,7 @@ for name, hx, full, zb in cards:
     y += zb.height + 30
     d.ellipse((x, y + 4, x + 30, y + 34), fill=hx)
     d.text((x + 44, y), name, font=nf, fill='#E6DFC9')
-    d.text((x + 44, y + 50), f'{hx}  ·  olives in foil, ink outline', font=sf, fill='#9FA89B')
+    d.text((x + 44, y + 50), f'{hx}  ·  ink outline', font=sf, fill='#9FA89B')
     x += fw + gap
-p = os.path.join(OUT, 'olife-back-a-tree-golden-olives-eucalyptus.png')
+p = os.path.join(OUT, f'olife-back-a-tree-{TAG}-eucalyptus.png')
 out.save(p); print('wrote', p, out.size)
