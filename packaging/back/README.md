@@ -61,3 +61,12 @@ All four share these elements:
 ```bash
 python3 tools/back_river.py eucalyptus        # all four + sheet; add a b c d to build only some
 ```
+
+## Variant: A with the OLife tree
+`olife-back-a-tree-vs-drop-eucalyptus.png` shows two versions of design A side by side: the foil oil drop, and the olive tree from the client's earlier label. In the tree version, the tree sits on its own round piece in the pool: paper ground, a foil ring, and the tree in ink.
+
+The tree is traced from a small photo (about 120 px tall) by `tools/trace_tree.py`, so it is good enough for mockups only. For print, use the original vector artwork of the tree.
+
+```bash
+python3 tools/back_river.py eucalyptus a --tree   # writes river-a-eucalyptus-tree.svg/png
+```

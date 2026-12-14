@@ -211,6 +211,23 @@ def bank_curve(dist, level, region, avoid):
     p = np.stack([gaussian_filter(p[:, 0], 5, mode='nearest'), gaussian_filter(p[:, 1], 5, mode='nearest')], 1)
     return p if p[0, 0] < p[-1, 0] else p[::-1]
 
+import json
+TREE = json.load(open(os.path.join(HERE, 'tree.json')))
+MEDAL = 'tree' if '--tree' in sys.argv else 'drop'
+if '--tree' in sys.argv:
+    sys.argv.remove('--tree')
+
+def tree_medallion(art, c, R):
+    """Floating disc (its own piece): paper ground, a foil ring, and the OLife olive tree in ink."""
+    cx, cy = c
+    disc = Point(c).buffer(R, 128)
+    art.el.append(f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{R}" fill="{PAPER}"/>')
+    art.el.append(f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{R - 6}" fill="none" stroke="url(#goldFoil)" stroke-width="2.4"/>')
+    th = R * 1.36; s = th / TREE['h']
+    art.el.append(f'<path d="{TREE["d"]}" fill="{INK}" fill-rule="evenodd" '
+                  f'transform="translate({f(cx - TREE["w"] * s / 2)},{f(cy - th / 2 - 2)}) scale({s:.5f})"/>')
+    return disc
+
 def medallion(art, c, r, h):
     """Floating foil drop (its own piece) with the origin reversed out in paper colour."""
     cx, cy = c
@@ -439,7 +456,7 @@ def make(name, top, bottom, leaf, stem, leaves, olives, curves, pool, align, sto
         art.gold.append(on_curve(inter_m, MICRO_EN, curve, 12.5, tracking=.24, fit=.9))
     else:
         art.gold.append(on_curve(ar_m, MICRO_AR, curve, 17, tracking=.02, fit=.9))
-    medal = medallion(art, pool, 36, 94)
+    medal = tree_medallion(art, pool, R_POOL - 14) if MEDAL == 'tree' else medallion(art, pool, 36, 94)
     end = press(art, excl.union(LineString(curve).buffer(26)), nut_side, floor)
     return name, art, shape, pieces, medal, end, end_story
 
@@ -523,12 +540,12 @@ def main():
         if end > H - 40:
             print(f'  ! river-{k}: press runs to y={end:.0f} (> {H - 40})')
         svg = CW.recolor(svg_doc(name, shape, pieces, art, medal), PAL)
-        p = os.path.join(OUT, f'river-{k}-{SLUG}')
+        p = os.path.join(OUT, f'river-{k}-{SLUG}' + ('-tree' if MEDAL == 'tree' else ''))
         open(p + '.svg', 'w').write(svg)
         subprocess.run(['node', os.path.join(HERE, 'render.js'), p + '.svg', p + '.png', '3', '1'], check=True, env=env)
         print(f'wrote river-{k}-{SLUG} ({name}), story ends y={end_story:.0f}, press ends y={end:.0f}')
         made.append((k, name, p + '.png'))
-    if len(made) == 4:
+    if len(made) == 4 and MEDAL == 'drop':
         sheet(made)
 
 CAPTIONS = {
