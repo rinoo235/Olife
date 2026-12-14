@@ -387,52 +387,57 @@ def svg_doc(name, shape, art, fl):
 </svg>
 '''
 
-env = dict(os.environ)
-env.setdefault('NODE_PATH', subprocess.run(['npm', 'root', '-g'], capture_output=True, text=True).stdout.strip())
-results = []
-for key, fn in zip('abcd', [design_a, design_b, design_c, design_d]):
-    name, shape, art, fl = fn()
-    if fl.y > H - 30:
-        print(f'  ! back-{key}: content runs to y={fl.y:.0f} (> {H - 30})')
-    svg = CW.recolor(svg_doc(name, shape, art, fl), PAL)
-    p_svg = os.path.join(OUT, f'back-{key}-{SLUG}.svg')
-    p_png = os.path.join(OUT, f'back-{key}-{SLUG}.png')
-    open(p_svg, 'w').write(svg)
-    subprocess.run(['node', os.path.join(HERE, 'render.js'), p_svg, p_png, '3', '1'], check=True, env=env)
-    results.append((key, name, p_png))
-    print(f'wrote back-{key}-{SLUG}  ({name}, content ends y={fl.y:.0f})')
+def main():
+    env = dict(os.environ)
+    env.setdefault('NODE_PATH', subprocess.run(['npm', 'root', '-g'], capture_output=True, text=True).stdout.strip())
+    results = []
+    for key, fn in zip('abcd', [design_a, design_b, design_c, design_d]):
+        name, shape, art, fl = fn()
+        if fl.y > H - 30:
+            print(f'  ! back-{key}: content runs to y={fl.y:.0f} (> {H - 30})')
+        svg = CW.recolor(svg_doc(name, shape, art, fl), PAL)
+        p_svg = os.path.join(OUT, f'back-{key}-{SLUG}.svg')
+        p_png = os.path.join(OUT, f'back-{key}-{SLUG}.png')
+        open(p_svg, 'w').write(svg)
+        subprocess.run(['node', os.path.join(HERE, 'render.js'), p_svg, p_png, '3', '1'], check=True, env=env)
+        results.append((key, name, p_png))
+        print(f'wrote back-{key}-{SLUG}  ({name}, content ends y={fl.y:.0f})')
 
-# ---------------------------------------------------------------- comparison sheet, to scale
-PX_MM = 9                                           # sheet pixels per mm
-front = os.path.join(ROOT, 'print', f'olife-sticker-{SLUG}-proof.png')
-items = []
-if os.path.exists(front):
-    im = Image.open(front).convert('RGBA')
-    # proof has a 40px margin at 600 dpi around 75 mm; trim to the sticker and scale to mm
-    k = 600 / 25.4
-    im = im.crop((40, 40, im.width - 40, im.height - 40))
-    im = im.resize((int(75 * PX_MM), int(170 * PX_MM)), Image.LANCZOS)
-    bg = Image.new('RGBA', im.size, (0, 0, 0, 0))
-    px = np.array(im); white = (px[..., :3] > 250).all(-1); px[white, 3] = 0
-    items.append(('Front', '75 × 170 mm', Image.fromarray(px)))
-for key, name, p in results:
-    im = Image.open(p).convert('RGBA')
-    s = (W + 40) / 10 * PX_MM / im.width
-    im = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS)
-    items.append((f'Back {key.upper()} — {name}', '75 × 150 mm', im))
-gap, top = 70, 200
-sw = gap + sum(i[2].width + gap for i in items)
-sh = top + max(i[2].height for i in items) + 160
-sheet = Image.new('RGB', (sw, sh), '#E9E5DD')
-d = ImageDraw.Draw(sheet)
-d.text((gap, 60), f'OLife — back label options · {PAL_NAME}', font=CW.pil_font('cormorant-garamond-latin-600-italic.woff2', 76), fill='#2E2F1E')
-nf, sf = CW.pil_font('inter-latin-500-normal.woff2', 32), CW.pil_font('inter-latin-400-normal.woff2', 24)
-x = gap
-for title, size, im in items:
-    sheet.paste(im, (x, top + (1530 - im.height if title == 'Front' else 0)), im)
-    yb = top + max(i[2].height for i in items) + 30
-    d.text((x, yb), title, font=nf, fill='#2E2F1E')
-    d.text((x, yb + 46), size, font=sf, fill='#6A6A58')
-    x += im.width + gap
-sheet.save(os.path.join(OUT, f'olife-back-options-{SLUG}.png'))
-print('wrote', f'back/olife-back-options-{SLUG}.png', sheet.size)
+    # ---------------------------------------------------------------- comparison sheet, to scale
+    PX_MM = 9                                           # sheet pixels per mm
+    front = os.path.join(ROOT, 'print', f'olife-sticker-{SLUG}-proof.png')
+    items = []
+    if os.path.exists(front):
+        im = Image.open(front).convert('RGBA')
+        # proof has a 40px margin at 600 dpi around 75 mm; trim to the sticker and scale to mm
+        k = 600 / 25.4
+        im = im.crop((40, 40, im.width - 40, im.height - 40))
+        im = im.resize((int(75 * PX_MM), int(170 * PX_MM)), Image.LANCZOS)
+        bg = Image.new('RGBA', im.size, (0, 0, 0, 0))
+        px = np.array(im); white = (px[..., :3] > 250).all(-1); px[white, 3] = 0
+        items.append(('Front', '75 × 170 mm', Image.fromarray(px)))
+    for key, name, p in results:
+        im = Image.open(p).convert('RGBA')
+        s = (W + 40) / 10 * PX_MM / im.width
+        im = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS)
+        items.append((f'Back {key.upper()} — {name}', '75 × 150 mm', im))
+    gap, top = 70, 200
+    sw = gap + sum(i[2].width + gap for i in items)
+    sh = top + max(i[2].height for i in items) + 160
+    sheet = Image.new('RGB', (sw, sh), '#E9E5DD')
+    d = ImageDraw.Draw(sheet)
+    d.text((gap, 60), f'OLife — back label options · {PAL_NAME}', font=CW.pil_font('cormorant-garamond-latin-600-italic.woff2', 76), fill='#2E2F1E')
+    nf, sf = CW.pil_font('inter-latin-500-normal.woff2', 32), CW.pil_font('inter-latin-400-normal.woff2', 24)
+    x = gap
+    for title, size, im in items:
+        sheet.paste(im, (x, top + (1530 - im.height if title == 'Front' else 0)), im)
+        yb = top + max(i[2].height for i in items) + 30
+        d.text((x, yb), title, font=nf, fill='#2E2F1E')
+        d.text((x, yb + 46), size, font=sf, fill='#6A6A58')
+        x += im.width + gap
+    sheet.save(os.path.join(OUT, f'olife-back-options-{SLUG}.png'))
+    print('wrote', f'back/olife-back-options-{SLUG}.png', sheet.size)
+
+
+if __name__ == '__main__':
+    main()

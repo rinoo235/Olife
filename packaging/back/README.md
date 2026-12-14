@@ -24,3 +24,40 @@ Each design gets its own contours, drawn from a smooth terrain unique to it, so 
 ```bash
 python3 tools/back_label.py eucalyptus      # any colourway slug
 ```
+
+# River options (inspired by the leaf-break / river reference)
+
+`olife-back-river-eucalyptus.png` shows the front beside four more back labels, all to scale and on a dark ground so the cuts read.
+These backs are **75 × 170 mm**, the same size as the front. `river-<a|b|c|d>-eucalyptus.svg` holds each one as outlined vector artwork.
+
+All four share these elements:
+- **Leaf break:** the die-cut grows into a leaf with inked veins.
+- **Crown:** a fine-line olive branch runs across it, with three foil olives.
+- **Header:** the wordmark, then the Arabic product name, tracked caps, an italic line with foil bullets, and a hairline with a diamond.
+- **Story:** English and Arabic text, wrapped so each line ends a set distance from the cut.
+- **Channel:** a cut 3.4 to 4.2 mm wide, through which the glass shows. It opens into a pool about 17 mm across, holding a separate foil drop with "سيناء · SINAI" reversed out.
+- **Banks:** each bank has two blind-debossed contours, and the lower bank adds one foil line.
+- **Micro-text:** foil type follows the lower bank: SINAI PENINSULA · 29.5°N 33.8°E · COLD-PRESSED · HARVEST 2026. On C it is in Arabic.
+- **The press:**
+  - Bilingual nutrition table.
+  - Tasting, ingredients and acidity, and storage notes.
+  - Origin and packer.
+  - Dashed window for inkjet lot and best-before coding.
+  - Barcode area, 30 × 21 mm, which must stay white.
+  - GL 71 green-glass recycling mark.
+
+| | Design | Idea |
+| --- | --- | --- |
+| A | **The River** | Leaf top right. The channel falls from right to left, with the pool on the right. Closest to the reference. |
+| B | **The Spring** | Leaf top left. An inlet from the left edge ends in a spring, so the label stays one piece. Centred header, with micro-text around the pool. |
+| C | **The Wadi** | Arabic first: the Arabic story leads and the header is right-aligned. The channel falls from left to right out of a pool on the left. |
+| D | **The Confluence** | Two streams run in from both edges and meet in a central pool under a centred header. The micro-text arcs under the drop. |
+
+**Production notes:**
+- On A, C and D the channel cuts all the way through, so the label is two pieces plus the drop. They are applied together from one backing sheet.
+- The cut channel and pool show the bottle's green glass.
+- The harvest year in the micro-text, the tasting notes and the story are drafts. Confirm them, together with the nutrition values, before printing.
+
+```bash
+python3 tools/back_river.py eucalyptus        # all four + sheet; add a b c d to build only some
+```
